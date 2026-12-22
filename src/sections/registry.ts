@@ -1,0 +1,757 @@
+import type { Data } from '@/lib/types';
+
+export type FieldType =
+  | 'text'
+  | 'textarea'
+  | 'image'
+  | 'audio'
+  | 'video'
+  | 'date'
+  | 'number'
+  | 'toggle'
+  | 'select'
+  | 'list';
+
+export interface Field {
+  key: string;
+  label: string;
+  type: FieldType;
+  placeholder?: string;
+  help?: string;
+  options?: { value: string; label: string }[];
+  // list
+  itemLabel?: string;
+  itemTitleKey?: string;
+  fields?: Field[];
+  newItem?: Data;
+}
+
+export interface Variant {
+  id: string;
+  label: string;
+}
+
+export interface SectionDef {
+  type: string;
+  label: string;
+  icon: string;
+  description: string;
+  variants: Variant[];
+  fields: Field[];
+  defaults: Data;
+}
+
+const img = (seed: string, w = 1200, h = 900) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
+
+export const SECTION_DEFS: SectionDef[] = [
+  {
+    type: 'hero',
+    label: 'Mở đầu (Hero)',
+    icon: '💞',
+    description: 'Ảnh lớn, tên hai bạn và ngày đặc biệt',
+    variants: [
+      { id: 'fullscreen', label: 'Ảnh toàn màn hình' },
+      { id: 'split', label: 'Chia đôi khung vòm' },
+      { id: 'polaroid', label: 'Ba tấm polaroid' },
+    ],
+    fields: [
+      { key: 'eyebrow', label: 'Dòng chữ nhỏ phía trên', type: 'text' },
+      { key: 'title', label: 'Tiêu đề lớn', type: 'text', help: 'Để trống sẽ dùng "Tên A & Tên B" trong Cài đặt chung' },
+      { key: 'subtitle', label: 'Mô tả', type: 'textarea' },
+      { key: 'dateText', label: 'Ngày hiển thị', type: 'text', placeholder: '14 · 02 · 2020' },
+      { key: 'image', label: 'Ảnh chính', type: 'image' },
+      { key: 'image2', label: 'Ảnh 2 (bố cục polaroid)', type: 'image' },
+      { key: 'image3', label: 'Ảnh 3 (bố cục polaroid)', type: 'image' },
+      { key: 'buttonText', label: 'Chữ trên nút', type: 'text' },
+      { key: 'buttonLink', label: 'Liên kết nút', type: 'text', placeholder: '#chang-duong' },
+    ],
+    defaults: {
+      eyebrow: 'Câu chuyện tình yêu của chúng mình',
+      title: '',
+      subtitle: 'Mỗi ngày bên nhau là một trang kỷ niệm đáng nhớ.',
+      dateText: '14 · 02 · 2020',
+      image: img('kyniem-hero', 1800, 1200),
+      image2: img('kyniem-p2', 800, 900),
+      image3: img('kyniem-p3', 800, 900),
+      buttonText: 'Xem hành trình',
+      buttonLink: '#chang-duong',
+    },
+  },
+  {
+    type: 'couple',
+    label: 'Hai chúng mình',
+    icon: '👫',
+    description: 'Giới thiệu anh và em',
+    variants: [
+      { id: 'side', label: 'Hai bên & trái tim' },
+      { id: 'cards', label: 'Thẻ ảnh dọc' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'nameA', label: 'Tên người thứ nhất', type: 'text', help: 'Trống = dùng Cài đặt chung' },
+      { key: 'imageA', label: 'Ảnh người thứ nhất', type: 'image' },
+      { key: 'bioA', label: 'Giới thiệu người thứ nhất', type: 'textarea' },
+      { key: 'nameB', label: 'Tên người thứ hai', type: 'text', help: 'Trống = dùng Cài đặt chung' },
+      { key: 'imageB', label: 'Ảnh người thứ hai', type: 'image' },
+      { key: 'bioB', label: 'Giới thiệu người thứ hai', type: 'textarea' },
+    ],
+    defaults: {
+      title: 'Hai chúng mình',
+      subtitle: 'Hai mảnh ghép tìm thấy nhau',
+      nameA: '',
+      imageA: img('kyniem-a', 600, 600),
+      bioA: 'Thích cà phê sáng, những chuyến đi xa và nụ cười của em.',
+      nameB: '',
+      imageB: img('kyniem-b', 600, 600),
+      bioB: 'Mê hoa, mê mèo và mê luôn cả người con trai luôn chờ mình tan làm.',
+    },
+  },
+  {
+    type: 'counter',
+    label: 'Bộ đếm ngày yêu',
+    icon: '⏳',
+    description: 'Đếm từng giây bên nhau hoặc đếm ngược ngày kỷ niệm',
+    variants: [
+      { id: 'cards', label: 'Thẻ số' },
+      { id: 'minimal', label: 'Tối giản' },
+      { id: 'countdown', label: 'Đếm ngược kỷ niệm' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'caption', label: 'Chú thích', type: 'text' },
+      { key: 'startDate', label: 'Ngày bắt đầu', type: 'date', help: 'Trống = dùng ngày trong Cài đặt chung' },
+      { key: 'image', label: 'Ảnh nền (tuỳ chọn)', type: 'image' },
+    ],
+    defaults: {
+      title: 'Chúng mình đã bên nhau',
+      caption: 'và vẫn đang tiếp tục đếm…',
+      startDate: '',
+      image: '',
+    },
+  },
+  {
+    type: 'story',
+    label: 'Câu chuyện',
+    icon: '📖',
+    description: 'Một đoạn văn kèm ảnh kể chuyện',
+    variants: [
+      { id: 'left', label: 'Ảnh bên trái' },
+      { id: 'right', label: 'Ảnh bên phải' },
+      { id: 'center', label: 'Căn giữa' },
+    ],
+    fields: [
+      { key: 'eyebrow', label: 'Dòng chữ nhỏ', type: 'text' },
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'text', label: 'Nội dung', type: 'textarea', help: 'Xuống dòng 2 lần để tách đoạn' },
+      { key: 'image', label: 'Ảnh', type: 'image' },
+      { key: 'signature', label: 'Chữ ký', type: 'text' },
+    ],
+    defaults: {
+      eyebrow: 'Ngày đầu tiên',
+      title: 'Lần đầu gặp gỡ',
+      text: 'Một buổi chiều mưa, quán cà phê nhỏ cuối phố. Anh vô tình làm đổ ly trà sữa của em, và thế là câu chuyện bắt đầu.\n\nTừ một lời xin lỗi vụng về đến những tin nhắn chúc ngủ ngon mỗi tối — chúng mình đã đi cùng nhau một chặng đường thật dài.',
+      image: img('kyniem-story', 900, 1100),
+      signature: 'Yêu thương',
+    },
+  },
+  {
+    type: 'timeline',
+    label: 'Chặng đường',
+    icon: '🗺️',
+    description: 'Những cột mốc đáng nhớ theo thời gian',
+    variants: [
+      { id: 'zigzag', label: 'Zigzag dọc' },
+      { id: 'horizontal', label: 'Ngang cuộn' },
+      { id: 'cards', label: 'Danh sách thẻ' },
+      { id: 'years', label: 'Năm lớn bên trái' },
+      { id: 'steps', label: 'Từng bước đánh số' },
+      { id: 'stack', label: 'Thẻ xếp chồng khi cuộn' },
+      { id: 'polaroid', label: 'Polaroid treo trên dây' },
+    ],
+    fields: [
+      { key: 'anchor', label: 'Mã neo (để nút liên kết tới)', type: 'text', placeholder: 'chang-duong' },
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items',
+        label: 'Các cột mốc',
+        type: 'list',
+        itemLabel: 'Cột mốc',
+        itemTitleKey: 'title',
+        fields: [
+          { key: 'date', label: 'Thời gian', type: 'text' },
+          { key: 'title', label: 'Tiêu đề', type: 'text' },
+          { key: 'text', label: 'Mô tả', type: 'textarea' },
+          { key: 'image', label: 'Ảnh', type: 'image' },
+          { key: 'icon', label: 'Biểu tượng (emoji)', type: 'text' },
+        ],
+        newItem: { date: 'Tháng 1, 2025', title: 'Cột mốc mới', text: '', image: '', icon: '💗' },
+      },
+    ],
+    defaults: {
+      anchor: 'chang-duong',
+      title: 'Chặng đường của chúng mình',
+      subtitle: 'Từng bước nhỏ làm nên câu chuyện lớn',
+      items: [
+        { date: '14/02/2020', title: 'Ngày đầu gặp gỡ', text: 'Quán cà phê nhỏ, cơn mưa bất chợt và một nụ cười.', image: img('kyniem-t1', 800, 600), icon: '☕' },
+        { date: '08/03/2020', title: 'Buổi hẹn đầu tiên', text: 'Xem phim, ăn kem, đi bộ dọc bờ hồ đến tận khuya.', image: img('kyniem-t2', 800, 600), icon: '🎬' },
+        { date: '20/10/2021', title: 'Chuyến đi xa đầu tiên', text: 'Đà Lạt se lạnh, đồi thông và những bức ảnh mãi không quên.', image: img('kyniem-t3', 800, 600), icon: '🌲' },
+        { date: '24/12/2023', title: 'Lời hứa', text: 'Dưới ánh đèn Giáng sinh, anh nói muốn đi cùng em thật lâu.', image: img('kyniem-t4', 800, 600), icon: '💍' },
+        { date: 'Hôm nay', title: 'Và còn tiếp tục…', text: 'Mỗi ngày là một chương mới của chúng mình.', image: '', icon: '💗' },
+      ],
+    },
+  },
+  {
+    type: 'gallery',
+    label: 'Thư viện ảnh',
+    icon: '🖼️',
+    description: 'Khoảnh khắc đẹp của hai bạn',
+    variants: [
+      { id: 'masonry', label: 'Masonry' },
+      { id: 'polaroid', label: 'Polaroid' },
+      { id: 'carousel', label: 'Băng chuyền chạy ngang' },
+      { id: 'grid', label: 'Lưới vuông' },
+      { id: 'mosaic', label: 'Mosaic (bento)' },
+      { id: 'filmstrip', label: 'Ảnh lớn + dải ảnh nhỏ' },
+      { id: 'scrapbook', label: 'Sổ lưu niệm (đen trắng → màu)' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'images',
+        label: 'Ảnh',
+        type: 'list',
+        itemLabel: 'Ảnh',
+        itemTitleKey: 'caption',
+        fields: [
+          { key: 'src', label: 'Ảnh', type: 'image' },
+          { key: 'caption', label: 'Chú thích', type: 'text' },
+        ],
+        newItem: { src: '', caption: '' },
+      },
+    ],
+    defaults: {
+      title: 'Khoảnh khắc',
+      subtitle: 'Những điều nhỏ bé mà chúng mình muốn giữ mãi',
+      images: [
+        { src: img('kyniem-g1', 800, 1000), caption: 'Hoàng hôn đầu tiên' },
+        { src: img('kyniem-g2', 900, 650), caption: 'Biển gọi' },
+        { src: img('kyniem-g3', 800, 800), caption: 'Ly cà phê chung' },
+        { src: img('kyniem-g4', 800, 1100), caption: 'Đà Lạt' },
+        { src: img('kyniem-g5', 900, 600), caption: 'Sinh nhật em' },
+        { src: img('kyniem-g6', 800, 950), caption: 'Phố đêm' },
+      ],
+    },
+  },
+  {
+    type: 'quote',
+    label: 'Trích dẫn',
+    icon: '❝',
+    description: 'Một câu nói ý nghĩa',
+    variants: [
+      { id: 'elegant', label: 'Thanh lịch' },
+      { id: 'handwritten', label: 'Viết tay trên ảnh' },
+    ],
+    fields: [
+      { key: 'text', label: 'Câu trích dẫn', type: 'textarea' },
+      { key: 'author', label: 'Tác giả', type: 'text' },
+      { key: 'image', label: 'Ảnh nền', type: 'image' },
+    ],
+    defaults: {
+      text: 'Yêu không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng.',
+      author: 'Antoine de Saint-Exupéry',
+      image: img('kyniem-quote', 1600, 900),
+    },
+  },
+  {
+    type: 'letter',
+    label: 'Thư tình',
+    icon: '💌',
+    description: 'Lá thư gửi người thương',
+    variants: [
+      { id: 'envelope', label: 'Phong bì mở ra' },
+      { id: 'paper', label: 'Giấy viết thư' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'greeting', label: 'Lời mở đầu', type: 'text' },
+      { key: 'body', label: 'Nội dung thư', type: 'textarea' },
+      { key: 'signature', label: 'Ký tên', type: 'text' },
+      { key: 'buttonText', label: 'Chữ "mở thư"', type: 'text' },
+    ],
+    defaults: {
+      title: 'Gửi người thương',
+      greeting: 'Em yêu,',
+      body: 'Cảm ơn em vì đã đến bên anh, vì những ngày nắng cũng như những ngày mưa.\n\nAnh không hứa sẽ luôn hoàn hảo, nhưng anh hứa sẽ luôn cố gắng để em được mỉm cười mỗi ngày.\n\nChúc mừng kỷ niệm của chúng mình.',
+      signature: 'Mãi yêu em',
+      buttonText: 'Chạm để mở thư',
+    },
+  },
+  {
+    type: 'bucket',
+    label: 'Điều muốn làm cùng nhau',
+    icon: '✅',
+    description: 'Danh sách ước mơ của hai bạn',
+    variants: [
+      { id: 'checklist', label: 'Danh sách tick' },
+      { id: 'grid', label: 'Lưới thẻ' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items',
+        label: 'Các điều ước',
+        type: 'list',
+        itemLabel: 'Điều ước',
+        itemTitleKey: 'text',
+        fields: [
+          { key: 'icon', label: 'Biểu tượng', type: 'text' },
+          { key: 'text', label: 'Nội dung', type: 'text' },
+          { key: 'done', label: 'Đã làm được', type: 'toggle' },
+        ],
+        newItem: { icon: '✨', text: 'Điều ước mới', done: false },
+      },
+    ],
+    defaults: {
+      title: 'Những điều muốn làm cùng nhau',
+      subtitle: 'Từng điều một, mình sẽ cùng nhau đi hết',
+      items: [
+        { icon: '🌅', text: 'Ngắm bình minh trên biển', done: true },
+        { icon: '✈️', text: 'Du lịch nước ngoài cùng nhau', done: false },
+        { icon: '🐱', text: 'Nuôi một bé mèo', done: true },
+        { icon: '🏡', text: 'Có một căn nhà nhỏ', done: false },
+        { icon: '🎡', text: 'Đi vòng quay khổng lồ', done: false },
+        { icon: '🍰', text: 'Cùng nhau làm bánh', done: true },
+      ],
+    },
+  },
+  {
+    type: 'video',
+    label: 'Video',
+    icon: '🎞️',
+    description: '1 video ngang hoặc dọc: YouTube hoặc file tải lên',
+    variants: [
+      { id: 'framed', label: 'Khung bo góc' },
+      { id: 'cinema', label: 'Rạp phim (nền tối)' },
+      { id: 'split', label: 'Video + lời kể' },
+      { id: 'phone', label: 'Khung điện thoại (video dọc)' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'url', label: 'Link YouTube hoặc link file video', type: 'text', placeholder: 'https://www.youtube.com/watch?v=...' },
+      { key: 'file', label: 'Hoặc tải video lên (mp4/webm)', type: 'video', help: 'Nếu có file tải lên thì dùng file này' },
+      { key: 'orientation', label: 'Chiều video', type: 'select', options: [{ value: 'h', label: 'Ngang (16:9)' }, { value: 'v', label: 'Dọc (9:16 — quay bằng điện thoại)' }, { value: 's', label: 'Vuông (1:1)' }] },
+      { key: 'poster', label: 'Ảnh bìa video', type: 'image' },
+      { key: 'text', label: 'Lời kể (bố cục có lời kể)', type: 'textarea' },
+      { key: 'caption', label: 'Chú thích', type: 'text' },
+    ],
+    defaults: { title: 'Thước phim của chúng mình', url: '', file: '', orientation: 'h', poster: '', text: 'Những khoảnh khắc nhỏ ghép lại thành một thước phim thật dài.', caption: '' },
+  },
+  {
+    type: 'videos',
+    label: 'Thư viện video',
+    icon: '📹',
+    description: 'Nhiều video, trộn được video ngang và dọc',
+    variants: [
+      { id: 'grid', label: 'Lưới thẻ (ngang + dọc)' },
+      { id: 'reels', label: 'Dải video dọc kiểu Reels' },
+      { id: 'playlist', label: 'Video lớn + danh sách' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Các video', type: 'list', itemLabel: 'Video', itemTitleKey: 'title',
+        fields: [
+          { key: 'title', label: 'Tên video', type: 'text' },
+          { key: 'text', label: 'Mô tả ngắn', type: 'text' },
+          { key: 'orientation', label: 'Chiều video', type: 'select', options: [{ value: 'h', label: 'Ngang (16:9)' }, { value: 'v', label: 'Dọc (9:16 — quay bằng điện thoại)' }, { value: 's', label: 'Vuông (1:1)' }] },
+          { key: 'url', label: 'Link YouTube hoặc link file video', type: 'text' },
+          { key: 'file', label: 'Hoặc tải video lên', type: 'video' },
+          { key: 'poster', label: 'Ảnh bìa (tuỳ chọn)', type: 'image' },
+        ],
+        newItem: { title: 'Video mới', text: '', orientation: 'h', url: '', file: '', poster: '' },
+      },
+    ],
+    defaults: {
+      title: 'Những thước phim nhỏ',
+      subtitle: 'Bấm vào để xem lại khoảnh khắc ấy',
+      items: [
+        { title: 'Chuyến đi đầu tiên', text: 'Video ngang', orientation: 'h', url: '', file: '', poster: img('kyniem-v1', 1280, 720) },
+        { title: 'Điệu nhảy ngẫu hứng', text: 'Video dọc', orientation: 'v', url: '', file: '', poster: img('kyniem-v2', 720, 1280) },
+        { title: 'Hoàng hôn', text: 'Video dọc', orientation: 'v', url: '', file: '', poster: img('kyniem-v3', 720, 1280) },
+        { title: 'Sinh nhật em', text: 'Video ngang', orientation: 'h', url: '', file: '', poster: img('kyniem-v4', 1280, 720) },
+      ],
+    },
+  },
+  {
+    type: 'slider',
+    label: 'Slide ảnh',
+    icon: '🎠',
+    description: 'Trình chiếu ảnh tự chạy, có mũi tên và chấm',
+    variants: [
+      { id: 'fade', label: 'Toàn chiều rộng (mờ dần)' },
+      { id: 'cards', label: 'Thẻ giữa nổi bật' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'seconds', label: 'Giây mỗi ảnh (0 = không tự chạy)', type: 'number' },
+      {
+        key: 'slides',
+        label: 'Các slide',
+        type: 'list',
+        itemLabel: 'Slide',
+        itemTitleKey: 'title',
+        fields: [
+          { key: 'image', label: 'Ảnh', type: 'image' },
+          { key: 'title', label: 'Tiêu đề', type: 'text' },
+          { key: 'text', label: 'Mô tả ngắn', type: 'text' },
+        ],
+        newItem: { image: '', title: '', text: '' },
+      },
+    ],
+    defaults: {
+      title: 'Album của chúng mình',
+      subtitle: 'Lướt qua từng khoảnh khắc',
+      seconds: 4,
+      slides: [
+        { image: img('kyniem-s1', 1600, 900), title: 'Mùa hè năm ấy', text: 'Biển, nắng và tiếng cười' },
+        { image: img('kyniem-s2', 1600, 900), title: 'Đà Lạt se lạnh', text: 'Tay trong tay giữa đồi thông' },
+        { image: img('kyniem-s3', 1600, 900), title: 'Sinh nhật em', text: 'Ngọn nến nhỏ, điều ước lớn' },
+        { image: img('kyniem-s4', 1600, 900), title: 'Giáng sinh đầu tiên', text: 'Ấm áp bên nhau' },
+      ],
+    },
+  },
+  {
+    type: 'stats',
+    label: 'Những con số',
+    icon: '🔢',
+    description: 'Số liệu dễ thương: số ngày, số chuyến đi, số tin nhắn...',
+    variants: [
+      { id: 'cards', label: 'Thẻ có biểu tượng' },
+      { id: 'inline', label: 'Dải số lớn' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Các con số', type: 'list', itemLabel: 'Số liệu', itemTitleKey: 'label',
+        fields: [
+          { key: 'icon', label: 'Biểu tượng (emoji)', type: 'text' },
+          { key: 'value', label: 'Con số', type: 'number' },
+          { key: 'suffix', label: 'Hậu tố (ví dụ +, %)', type: 'text' },
+          { key: 'label', label: 'Nhãn', type: 'text' },
+        ],
+        newItem: { icon: '💗', value: 100, suffix: '', label: 'Điều mới' },
+      },
+    ],
+    defaults: {
+      title: 'Chúng mình bằng những con số',
+      subtitle: 'Đếm sao cho hết',
+      items: [
+        { icon: '🌙', value: 1460, suffix: '+', label: 'Đêm chúc ngủ ngon' },
+        { icon: '✈️', value: 12, suffix: '', label: 'Chuyến đi cùng nhau' },
+        { icon: '💬', value: 98000, suffix: '+', label: 'Tin nhắn đã gửi' },
+        { icon: '☕', value: 365, suffix: '', label: 'Ly cà phê chung' },
+      ],
+    },
+  },
+  {
+    type: 'reasons',
+    label: 'Lý do yêu',
+    icon: '💝',
+    description: 'Những điều bạn yêu ở người ấy',
+    variants: [
+      { id: 'cards', label: 'Thẻ đánh số' },
+      { id: 'notes', label: 'Giấy nhớ nhiều màu' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Các lý do', type: 'list', itemLabel: 'Lý do', itemTitleKey: 'text',
+        fields: [{ key: 'text', label: 'Nội dung', type: 'textarea' }],
+        newItem: { text: 'Một điều dễ thương nữa…' },
+      },
+    ],
+    defaults: {
+      title: 'Những điều anh yêu ở em',
+      subtitle: 'Danh sách này còn dài lắm',
+      items: [
+        { text: 'Nụ cười làm sáng cả một ngày mưa' },
+        { text: 'Cách em lo lắng cho anh dù chỉ là chuyện nhỏ' },
+        { text: 'Giọng nói ngái ngủ mỗi sáng' },
+        { text: 'Em luôn tin anh, kể cả khi anh không tin mình' },
+        { text: 'Đôi mắt cong cong khi em cười' },
+        { text: 'Cả những lúc em dỗi nữa' },
+      ],
+    },
+  },
+  {
+    type: 'chat',
+    label: 'Tin nhắn / lời nhắn',
+    icon: '💬',
+    description: 'Khung chat kỷ niệm hoặc tường lời nhắn',
+    variants: [
+      { id: 'bubbles', label: 'Khung chat' },
+      { id: 'wall', label: 'Tường lời nhắn' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Tin nhắn', type: 'list', itemLabel: 'Tin nhắn', itemTitleKey: 'text',
+        fields: [
+          { key: 'from', label: 'Người gửi', type: 'select', options: [{ value: 'a', label: 'Người thứ nhất' }, { value: 'b', label: 'Người thứ hai' }] },
+          { key: 'text', label: 'Nội dung', type: 'textarea' },
+          { key: 'time', label: 'Thời gian', type: 'text' },
+        ],
+        newItem: { from: 'a', text: 'Tin nhắn mới', time: '' },
+      },
+    ],
+    defaults: {
+      title: 'Những tin nhắn đầu tiên',
+      subtitle: 'Vụng về mà đáng nhớ',
+      items: [
+        { from: 'a', text: 'Chào bạn, mình xin lỗi vì vụ ly trà sữa hôm nay 😅', time: '14/02/2020 · 21:04' },
+        { from: 'b', text: 'Không sao đâu, nhưng bạn nợ mình một ly khác nhé', time: '21:06' },
+        { from: 'a', text: 'Vậy mai mình đền ly to nhất luôn!', time: '21:07' },
+        { from: 'b', text: 'Hẹn nha 🌸', time: '21:07' },
+      ],
+    },
+  },
+  {
+    type: 'places',
+    label: 'Nơi mình đã đi',
+    icon: '📍',
+    description: 'Những địa điểm và chuyến đi',
+    variants: [
+      { id: 'cards', label: 'Thẻ ảnh có ghim' },
+      { id: 'ticket', label: 'Vé máy bay' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Địa điểm', type: 'list', itemLabel: 'Địa điểm', itemTitleKey: 'place',
+        fields: [
+          { key: 'place', label: 'Tên nơi', type: 'text' },
+          { key: 'date', label: 'Thời gian', type: 'text' },
+          { key: 'text', label: 'Cảm nhận', type: 'textarea' },
+          { key: 'image', label: 'Ảnh', type: 'image' },
+        ],
+        newItem: { place: 'Nơi mới', date: '', text: '', image: '' },
+      },
+    ],
+    defaults: {
+      title: 'Nơi chúng mình đã đi qua',
+      subtitle: 'Mỗi nơi là một ký ức',
+      items: [
+        { place: 'Đà Lạt', date: '10/2021', text: 'Sương sớm, đồi thông và cái lạnh làm mình xích lại gần nhau.', image: img('kyniem-pl1', 800, 600) },
+        { place: 'Hội An', date: '04/2022', text: 'Đèn lồng, phố cổ và những bữa ăn ngon.', image: img('kyniem-pl2', 800, 600) },
+        { place: 'Phú Quốc', date: '08/2023', text: 'Hoàng hôn đẹp nhất mà anh từng thấy.', image: img('kyniem-pl3', 800, 600) },
+      ],
+    },
+  },
+  {
+    type: 'playlist',
+    label: 'Bài hát của chúng mình',
+    icon: '🎵',
+    description: 'Danh sách những bài hát kỷ niệm',
+    variants: [
+      { id: 'vinyl', label: 'Đĩa than' },
+      { id: 'list', label: 'Danh sách bài' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Bài hát', type: 'list', itemLabel: 'Bài hát', itemTitleKey: 'title',
+        fields: [
+          { key: 'title', label: 'Tên bài', type: 'text' },
+          { key: 'artist', label: 'Ca sĩ', type: 'text' },
+          { key: 'note', label: 'Kỷ niệm gắn với bài', type: 'text' },
+          { key: 'image', label: 'Ảnh bìa', type: 'image' },
+          { key: 'url', label: 'Link nghe (YouTube/Spotify)', type: 'text' },
+        ],
+        newItem: { title: 'Tên bài hát', artist: '', note: '', image: '', url: '' },
+      },
+    ],
+    defaults: {
+      title: 'Bài hát của chúng mình',
+      subtitle: 'Mỗi bài là một đoạn ký ức',
+      items: [
+        { title: 'Bài hát đầu tiên', artist: 'Ca sĩ A', note: 'Nghe trong lần hẹn đầu tiên', image: img('kyniem-m1', 600, 600), url: '' },
+        { title: 'Điệu nhảy dưới mưa', artist: 'Ca sĩ B', note: 'Khi mất điện cả khu phố', image: img('kyniem-m2', 600, 600), url: '' },
+        { title: 'Về nhà', artist: 'Ca sĩ C', note: 'Bài hát của những chuyến đi xa', image: img('kyniem-m3', 600, 600), url: '' },
+      ],
+    },
+  },
+  {
+    type: 'flip',
+    label: 'Thẻ lật bí mật',
+    icon: '🎴',
+    description: 'Chạm vào thẻ để lật ra lời nhắn',
+    variants: [{ id: 'flip', label: 'Thẻ lật 3D' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Các thẻ', type: 'list', itemLabel: 'Thẻ', itemTitleKey: 'front',
+        fields: [
+          { key: 'front', label: 'Mặt trước (câu hỏi)', type: 'text' },
+          { key: 'back', label: 'Mặt sau (lời nhắn)', type: 'textarea' },
+          { key: 'image', label: 'Ảnh mặt sau (tuỳ chọn)', type: 'image' },
+        ],
+        newItem: { front: 'Mở ra nhé', back: 'Lời nhắn bí mật…', image: '' },
+      },
+    ],
+    defaults: {
+      title: 'Chạm để mở',
+      subtitle: 'Mỗi tấm thẻ giấu một lời nhắn',
+      items: [
+        { front: 'Điều anh muốn nói hôm nay', back: 'Cảm ơn em vì đã luôn ở đây.', image: '' },
+        { front: 'Điều anh hứa', back: 'Sẽ cùng em đi hết những nơi em muốn đến.', image: '' },
+        { front: 'Điều em không biết', back: 'Anh đã yêu em từ buổi chiều mưa đó.', image: '' },
+      ],
+    },
+  },
+  {
+    type: 'banner',
+    label: 'Banner ảnh lớn',
+    icon: '🌅',
+    description: 'Ảnh rộng kèm câu chữ và nút bấm',
+    variants: [
+      { id: 'cover', label: 'Phủ toàn chiều rộng' },
+      { id: 'card', label: 'Thẻ nổi trên ảnh' },
+    ],
+    fields: [
+      { key: 'image', label: 'Ảnh', type: 'image' },
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'text', label: 'Nội dung', type: 'textarea' },
+      { key: 'buttonText', label: 'Chữ trên nút', type: 'text' },
+      { key: 'buttonLink', label: 'Liên kết nút', type: 'text' },
+    ],
+    defaults: {
+      image: img('kyniem-bn', 1800, 900),
+      title: 'Và hành trình vẫn còn dài',
+      text: 'Cảm ơn vì đã đi cùng nhau đến hôm nay.',
+      buttonText: '',
+      buttonLink: '',
+    },
+  },
+  {
+    type: 'richtext',
+    label: 'Đoạn văn',
+    icon: '✍️',
+    description: 'Tiêu đề và đoạn văn thuần chữ',
+    variants: [
+      { id: 'center', label: 'Căn giữa' },
+      { id: 'columns', label: 'Hai cột chữ' },
+    ],
+    fields: [
+      { key: 'eyebrow', label: 'Dòng chữ nhỏ', type: 'text' },
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'text', label: 'Nội dung', type: 'textarea', help: 'Xuống dòng 2 lần để tách đoạn' },
+    ],
+    defaults: {
+      eyebrow: 'Đôi lời',
+      title: 'Viết cho những ngày sau',
+      text: 'Có những điều không cần nói thành lời, chỉ cần nhìn nhau là hiểu.\n\nMong rằng những trang này sẽ luôn nhắc chúng mình nhớ về những ngày đã đi qua và những ngày sắp tới.',
+    },
+  },
+  {
+    type: 'faq',
+    label: 'Hỏi đáp về chúng mình',
+    icon: '❓',
+    description: 'Những câu hỏi vui và câu trả lời',
+    variants: [
+      { id: 'accordion', label: 'Thu gọn/mở ra' },
+      { id: 'cards', label: 'Thẻ hai cột' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Câu hỏi', type: 'list', itemLabel: 'Câu hỏi', itemTitleKey: 'q',
+        fields: [{ key: 'q', label: 'Câu hỏi', type: 'text' }, { key: 'a', label: 'Trả lời', type: 'textarea' }],
+        newItem: { q: 'Câu hỏi mới?', a: '' },
+      },
+    ],
+    defaults: {
+      title: 'Hỏi nhanh đáp gọn',
+      subtitle: 'Những điều mọi người hay hỏi về chúng mình',
+      items: [
+        { q: 'Ai tỏ tình trước?', a: 'Cả hai đều nói là mình, nhưng người viết trang này xin phép không bình luận 😄' },
+        { q: 'Món ăn đầu tiên cùng nhau?', a: 'Hai ly trà sữa, một đĩa bánh tráng trộn.' },
+        { q: 'Nơi muốn đến tiếp theo?', a: 'Một nơi có tuyết, để em được ngắm lần đầu.' },
+      ],
+    },
+  },
+  {
+    type: 'divider',
+    label: 'Đường phân cách',
+    icon: '➖',
+    description: 'Trang trí ngăn giữa các khối',
+    variants: [
+      { id: 'hearts', label: 'Dãy trái tim' },
+      { id: 'wave', label: 'Sóng nước' },
+      { id: 'line', label: 'Đường kẻ' },
+      { id: 'space', label: 'Khoảng trống' },
+    ],
+    fields: [{ key: 'text', label: 'Chữ ở giữa (tuỳ chọn)', type: 'text' }],
+    defaults: { text: '' },
+  },
+  {
+    type: 'kiss',
+    label: 'Nút gửi nụ hôn',
+    icon: '😘',
+    description: 'Khách bấm để gửi nụ hôn, tim bay khắp màn hình',
+    variants: [{ id: 'button', label: 'Nút trái tim lớn' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'buttonText', label: 'Chữ trên nút', type: 'text' },
+      { key: 'thanks', label: 'Lời đáp sau khi bấm', type: 'text' },
+    ],
+    defaults: { title: 'Gửi một nụ hôn nào', subtitle: 'Bấm vào trái tim để gửi yêu thương', buttonText: 'Gửi nụ hôn', thanks: 'Đã nhận! Yêu nhiều lắm 💋' },
+  },
+  {
+    type: 'footer',
+    label: 'Lời kết',
+    icon: '🌸',
+    description: 'Phần kết trang',
+    variants: [{ id: 'default', label: 'Lời kết' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'text', label: 'Lời nhắn', type: 'textarea' },
+      { key: 'small', label: 'Dòng chữ nhỏ', type: 'text' },
+    ],
+    defaults: {
+      title: 'Mãi bên nhau nhé',
+      text: 'Cảm ơn vì đã cùng nhau viết nên câu chuyện này.',
+      small: 'Made with ♥',
+    },
+  },
+];
+
+export const DEF_MAP: Record<string, SectionDef> = Object.fromEntries(SECTION_DEFS.map((d) => [d.type, d]));
+
+export function newId() {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+export function makeSection(type: string, variant?: string) {
+  const def = DEF_MAP[type];
+  return {
+    id: newId(),
+    type,
+    variant: variant ?? def.variants[0].id,
+    visible: true,
+    data: JSON.parse(JSON.stringify(def.defaults)),
+  };
+}

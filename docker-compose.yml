@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kyniem
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kyniem_secret}
+      POSTGRES_DB: kyniem
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kyniem -d kyniem"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://kyniem:${POSTGRES_PASSWORD:-kyniem_secret}@db:5432/kyniem
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-please-very-long-secret-string}
+    ports:
+      - "3100:3000"
+
+volumes:
+  dbdata:
