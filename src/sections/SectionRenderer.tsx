@@ -11,6 +11,8 @@ import Letter from './components/Letter';
 import Bucket from './components/Bucket';
 import Video from './components/Video';
 import VideoGallery from './components/VideoGallery';
+import Poem from './components/Poem';
+import { Memory, Quiz, Catch, Scratch, Ask, Puzzle } from './components/Games';
 import Slider from './components/Slider';
 import { Stats, Reasons, Chat, Places, Playlist, Flip, Banner, RichText, Faq, Divider, Kiss } from './components/Extras';
 import Footer from './components/Footer';
@@ -26,6 +28,13 @@ export const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   letter: Letter,
   bucket: Bucket,
   video: Video,
+  poem: Poem,
+  memory: Memory,
+  quiz: Quiz,
+  catch: Catch,
+  scratch: Scratch,
+  ask: Ask,
+  puzzle: Puzzle,
   videos: VideoGallery,
   slider: Slider,
   stats: Stats,

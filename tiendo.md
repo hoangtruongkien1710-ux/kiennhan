@@ -12,10 +12,6 @@
 2. Mở http://localhost:3000 và http://localhost:3000/admin (mật khẩu mặc định `admin123` nếu chưa đặt ADMIN_PASSWORD)
 3. Rà lỗi giao diện thực tế, chỉnh CSS nếu cần
 
-## 2026-12-19 – áp dụng tài liệu UI/UX/VPS của người dùng
-- Đã áp: 100svh/dvh, viewport-fit + theme-color, ô nhập 16px, focus-visible, text-wrap, `min-width:0` cho lưới, hover chỉ khi có chuột (hover:none hiện caption), nút ≥44px (42px trên điện thoại), max-width 65ch.
-- Chưa áp (ghi lại): Payload CMS (dự án dùng page-builder riêng + pg), deploy VPS systemd/Nginx (hiện dùng Docker), lucide-react/next/image (ảnh do admin upload, dùng <img> lazy).
-
 ## 2026-12-19 – thêm nhiều bố cục section
 - Timeline: +3 (Năm lớn bên trái, Từng bước đánh số, Thẻ xếp chồng khi cuộn) → tổng 6.
 - Thư viện ảnh: +3 (Lưới vuông, Mosaic, Ảnh lớn + dải nhỏ) → tổng 6.
@@ -50,3 +46,14 @@ Tổng: 22 loại section, 59 bố cục. Build qua; vẫn chưa xem bằng mắ
 - Section mới "Thư viện video" (nhiều video, mỗi video chọn chiều riêng): Lưới thẻ (trộn ngang + dọc), Dải Reels dọc có nút ‹ › dưới, Video lớn + danh sách.
 - `/media/[id]` hỗ trợ HTTP Range (tua được, chạy trên iPhone/Safari). Giới hạn upload: ảnh/nhạc 20MB, video 80MB (video dài nên dùng link YouTube).
 - Tổng: 24 loại section. Đã test Range, kích thước khung ngang/dọc, không tràn ngang; chưa test phát video thật (chỉ file giả).
+
+## 2026-12-22 – Thơ + mini game
+- Section **Thơ** (4 kiểu): trang giấy thơ, chữ hiện dần như đang gõ, thơ trên ảnh nền, thơ chữ cái đầu nổi bật. Nhập mỗi dòng một câu, cách dòng trống để sang khổ.
+- 5 **game** (section riêng, tên bắt đầu bằng "Game:"): Lật thẻ ghép đôi, Câu đố về hai bạn (trắc nghiệm, tự đặt câu/đáp án), Hái trái tim, Thẻ cào bất ngờ, Nút "Không" chạy trốn. Thắng thì có tim bay.
+- Footer "Lời kết": thêm ô "Dòng tên" + ẩn dòng tên (trước đó chỉ lấy từ tab Cài đặt).
+- Tổng: 30 loại section. Đã test tự động trên bản local: chơi thắng được memory/quiz/catch, thẻ cào "Xem luôn", nút Không né + Có hiển thị lời. Chưa thử cào bằng chuột/ngón tay thật.
+- **Chưa đưa lên VPS** (bản VPS vẫn là bản cũ, cần build + gửi ảnh lại).
+
+## 2026-12-23 – game Ghép hình
+- Section "Game: Ghép hình" (31 loại section): kiểu **Trượt ô** (có ô trống, luôn giải được) và **Đổi chỗ hai mảnh** (chạm 2 mảnh). Chọn ảnh bất kỳ, 3x3 / 4x4 / 5x5, có nút xem ảnh gốc và xáo lại, thắng thì tim bay.
+- Đã test tự động trên local: giải được cả hai kiểu (trượt ô 10 bước, đổi chỗ 6 lần), không tràn ngang. Chưa đưa lên VPS.
