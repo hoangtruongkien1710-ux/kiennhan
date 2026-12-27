@@ -2,9 +2,12 @@
 export const plain = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
 
-// Dán nhiều bài hát một lần. Mỗi bài: dòng đầu "Tên bài | Ca sĩ | Tác giả", các dòng sau là lời, giữa hai bài có dòng "---".
+// Mã video trong link YouTube (watch, youtu.be, shorts, live, embed), không phải YouTube thì trả về rỗng
+export const youtubeOf = (url: string) => (/(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i.test(url) && /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/.exec(url)?.[1]) || '';
+
+// Dán nhiều bài hát một lần. Mỗi bài: dòng đầu "Tên bài | Ca sĩ | Tác giả | link YouTube" (link có thể bỏ), các dòng sau là lời, giữa hai bài có dòng "---".
 // Nếu không có "---" và dòng nào cũng có dấu "|" thì hiểu là mỗi dòng một bài, chưa có lời.
-export function parseSongs(raw: string): { title: string; singer: string; author: string; lyrics: string }[] {
+export function parseSongs(raw: string): { title: string; singer: string; author: string; youtube: string; lyrics: string }[] {
   const text = raw.replace(/\r/g, '').trim();
   if (!text) return [];
   const rows = text.split('\n').filter((l) => l.trim());
@@ -14,8 +17,10 @@ export function parseSongs(raw: string): { title: string; singer: string; author
     .filter(Boolean)
     .map((b) => {
       const [head, ...rest] = b.split('\n');
-      const [title = '', singer = '', author = ''] = head.split('|').map((s) => s.trim());
-      return { title, singer, author, lyrics: rest.join('\n').trim() };
+      const cols = head.split('|').map((s) => s.trim());
+      const youtube = cols.find(youtubeOf) || '';
+      const [title = '', singer = '', author = ''] = cols.filter((c) => c !== youtube || !c);
+      return { title, singer, author, youtube, lyrics: rest.join('\n').trim() };
     })
     .filter((s) => s.title);
 }

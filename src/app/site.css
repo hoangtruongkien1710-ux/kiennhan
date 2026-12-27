@@ -1070,3 +1070,18 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
   .site .game-duo .sec-head { margin-bottom: 12px; }
   .site .game-duo .ornament { display: none; }
 }
+.site .kr-mid { display: flex; flex-direction: column; min-height: 0; }
+.site .kr-mid .kr-lyr { flex: 1; min-height: 0; }
+.site .kr-yt { flex: none; display: grid; justify-items: center; align-content: center; gap: 6px; background: #0008; }
+.site .kr-yt iframe { display: block; width: min(100%, 62vh); aspect-ratio: 16 / 9; border: 0; background: #000; }
+.site .kr-yt a { padding: 4px 10px 8px; font-size: 13px; color: #ffffffb8; }
+.site .kr-mid.solo .kr-yt { flex: 1; }
+.site .kr-mid.solo .kr-yt iframe { width: min(100%, calc((100vh - 210px) * 16 / 9)); }
+.site .kr-src { display: flex; justify-content: center; gap: 6px; padding: 10px 8px 0; }
+.site .kr-src button[aria-pressed="true"] { background: #fff; color: #2b1030; font-weight: 700; }
+@media (min-width: 900px) {
+  .site .kr-mid.duo { flex-direction: row; }
+  .site .kr-mid.duo .kr-yt { width: 56%; padding: 0 16px; box-sizing: border-box; }
+  .site .kr-mid.duo .kr-yt iframe { width: min(100%, calc((100vh - 210px) * 16 / 9)); }
+}
+@media (max-width: 899px) { .site .kr-mid.duo .kr-lyr { padding: 18px 20px 20vh; } } /* đệm lớn hơn sẽ đẩy lời đè lên hàng nút */

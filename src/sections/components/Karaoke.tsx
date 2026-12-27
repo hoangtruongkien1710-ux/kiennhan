@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Data, SectionProps } from '@/lib/types';
-import { plain } from '@/lib/text';
+import { plain, youtubeOf } from '@/lib/text';
 import { Heading } from './common';
 
-type Song = { id: number; title: string; singer: string; author: string; lyrics: string; audio: string; find: string };
+type Song = { id: number; title: string; singer: string; author: string; lyrics: string; audio: string; yt: string; find: string };
 type By = 'singer' | 'author' | 'title';
 type Group = { key: string; name: string; songs: Song[] };
 
@@ -71,9 +71,12 @@ function Lyrics({ list, start, onClose }: { list: Song[]; start: number; onClose
   const [size, setSize] = useState(() => (window.innerWidth < 700 ? 22 : 30)); // chỉ dựng ở trình duyệt, sau khi bấm chọn bài
   const [run, setRun] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [mp3, setMp3] = useState(false); // bài có cả YouTube lẫn mp3: đang chọn mp3
   const box = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const s = list[i];
+  const both = !!s.yt && !!s.audio;
+  const tube = !!s.yt && !(both && mp3);
 
   const go = useCallback((dir: number) => { setRun(false); setI((x) => (x + dir + list.length) % list.length); }, [list.length]);
   useEffect(() => { if (box.current) box.current.scrollTop = 0; }, [i]);
@@ -134,11 +137,27 @@ function Lyrics({ list, start, onClose }: { list: Song[]; start: number; onClose
         </div>
         <button type="button" ref={closeBtn} className="kr-x" onClick={onClose} aria-label="Đóng lời bài hát">×</button>
       </header>
-      <div className="kr-lyr" ref={box} style={{ fontSize: size }} tabIndex={0}>
-        {s.lyrics ? <p>{s.lyrics}</p> : <p className="kr-none">Bài này chưa có lời.</p>}
+      <div className={`kr-mid ${tube ? (s.lyrics ? 'duo' : 'solo') : ''}`}>
+        {tube ? (
+          <div className="kr-yt">
+            <iframe key={s.id} src={`https://www.youtube-nocookie.com/embed/${s.yt}?rel=0&playsinline=1`} title={`Video YouTube bài ${s.title}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+            <a href={`https://www.youtube.com/watch?v=${s.yt}`} target="_blank" rel="noreferrer">Video không phát được? Mở trên YouTube ↗</a>
+          </div>
+        ) : null}
+        {tube && !s.lyrics ? null : (
+          <div className="kr-lyr" ref={box} style={{ fontSize: size }} tabIndex={0}>
+            {s.lyrics ? <p>{s.lyrics}</p> : <p className="kr-none">Bài này chưa có lời.</p>}
+          </div>
+        )}
       </div>
       <footer>
-        {s.audio ? <SongAudio key={s.id} src={s.audio} title={s.title} /> : null}
+        {both ? (
+          <div className="kr-src" role="group" aria-label="Nguồn nhạc">
+            <button type="button" aria-pressed={tube} onClick={() => setMp3(false)}>YouTube</button>
+            <button type="button" aria-pressed={!tube} onClick={() => setMp3(true)}>Nhạc mp3</button>
+          </div>
+        ) : null}
+        {s.audio && !tube ? <SongAudio key={s.id} src={s.audio} title={s.title} /> : null}
         <div className="kr-bar">
         <button type="button" onClick={() => go(-1)} disabled={list.length < 2} aria-label="Bài trước">‹</button>
         <button type="button" onClick={() => setSize((x) => Math.max(18, x - 4))} aria-label="Chữ nhỏ hơn">A−</button>
@@ -157,7 +176,7 @@ export default function Karaoke({ data, variant }: SectionProps) {
     () => (Array.isArray(data.items) ? (data.items as Data[]) : [])
       .map((x, id) => {
         const t = (k: string) => String(x?.[k] || '').trim();
-        return { id, title: t('title'), singer: t('singer'), author: t('author'), lyrics: t('lyrics'), audio: t('audio'), find: plain(`${t('title')} ${t('singer')} ${t('author')}`) };
+        return { id, title: t('title'), singer: t('singer'), author: t('author'), lyrics: t('lyrics'), audio: t('audio'), yt: youtubeOf(t('youtube')), find: plain(`${t('title')} ${t('singer')} ${t('author')}`) };
       })
       .filter((s) => s.title)
       .sort((a, b) => vi(a.title, b.title)),
@@ -206,7 +225,7 @@ export default function Karaoke({ data, variant }: SectionProps) {
                 <button key={s.id} type="button" onClick={(e) => { from.current = e.currentTarget; setView({ list: flat, at: flat.indexOf(s) }); }}>
                   <span aria-hidden>🎵</span>
                   <span><b>{s.title}</b><small>{(by === 'singer' && !words.length ? s.author : s.singer) || s.singer || s.author}</small></span>
-                  {s.audio ? <em>♫ Có nhạc</em> : null}
+                  {s.yt ? <em>▶ YouTube</em> : s.audio ? <em>♫ Có nhạc</em> : null}
                 </button>
               ))}
             </div>

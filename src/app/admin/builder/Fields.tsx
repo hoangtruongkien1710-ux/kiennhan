@@ -2,7 +2,7 @@
 import { useId, useState } from 'react';
 import type { Field } from '@/sections/registry';
 import type { Data } from '@/lib/types';
-import { parseSongs, plain } from '@/lib/text';
+import { parseSongs, plain, youtubeOf } from '@/lib/text';
 
 export type PickMedia = (opts: { multiple?: boolean; kind?: 'image' | 'audio' | 'video' }, cb: (urls: string[]) => void) => void;
 
@@ -164,7 +164,7 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
       </div>
       {paste !== null ? (
         <div className="lf-paste">
-          <p>Dòng đầu của mỗi bài ghi <b>Tên bài | Ca sĩ | Tác giả</b>, bên dưới là lời. Giữa hai bài để một dòng <b>---</b></p>
+          <p>Dòng đầu của mỗi bài ghi <b>Tên bài | Ca sĩ | Tác giả | Link YouTube</b> (link có thể bỏ), bên dưới là lời. Giữa hai bài để một dòng <b>---</b></p>
           <textarea rows={10} value={paste} aria-label="Dán nhiều bài hát" placeholder={'Tên bài 1 | Ca sĩ | Tác giả\nLời bài hát…\n---\nTên bài 2 | Ca sĩ | Tác giả\nLời bài hát…'} onChange={(e) => setPaste(e.target.value)} />
           <div>
             <button type="button" className="b-sm" disabled={!parseSongs(paste).length} onClick={() => { onChange([...items, ...parseSongs(paste)]); setPaste(null); }}>Thêm {parseSongs(paste).length} bài</button>
@@ -230,7 +230,9 @@ export function FieldInput({ field, value, onChange, pick, suggest }: { field: F
     <div className={`field f-${field.type}`}>
       <label className="f-label">{field.label}</label>
       {input}
-      {field.help ? <small className="f-help">{field.help}</small> : null}
+      {field.check === 'youtube' && v?.trim() ? (
+        youtubeOf(v) ? <small className="f-help ok">✓ Đã nhận link YouTube</small> : <small className="f-help bad">Link này không phải link một video YouTube, bạn chép lại giúp nhé.</small>
+      ) : field.help ? <small className="f-help">{field.help}</small> : null}
     </div>
   );
 }

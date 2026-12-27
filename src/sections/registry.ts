@@ -25,6 +25,7 @@ export interface Field {
   itemSubKey?: string; // dòng phụ dưới tên mục
   bulk?: 'songs'; // nút dán nhiều mục một lần
   suggest?: boolean; // gợi ý lại giá trị đã nhập ở các mục khác
+  check?: 'youtube'; // báo ngay khi link dán vào không đúng loại
   fields?: Field[];
   newItem?: Data;
 }
@@ -967,10 +968,11 @@ export const SECTION_DEFS: SectionDef[] = [
           { key: 'title', label: 'Tên bài hát', type: 'text' },
           { key: 'singer', label: 'Ca sĩ', type: 'text', suggest: true, help: 'Nhiều ca sĩ thì cách nhau bằng dấu phẩy' },
           { key: 'author', label: 'Tác giả', type: 'text', suggest: true },
+          { key: 'youtube', label: 'Link YouTube', type: 'text', check: 'youtube', placeholder: 'https://www.youtube.com/watch?v=...', help: 'Dán link video karaoke để hát theo. Không bắt buộc.' },
           { key: 'audio', label: 'Nhạc (mp3)', type: 'audio', help: 'Tối đa 20MB mỗi bài. Nên dùng bản không lời (beat) để hát theo.' },
           { key: 'lyrics', label: 'Lời bài hát', type: 'textarea' },
         ],
-        newItem: { title: '', singer: '', author: '', audio: '', lyrics: '' },
+        newItem: { title: '', singer: '', author: '', youtube: '', audio: '', lyrics: '' },
       },
     ],
     defaults: {
