@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { Field } from '@/sections/registry';
 import type { Data } from '@/lib/types';
+import { parseSongs, plain } from '@/lib/text';
 
 export type PickMedia = (opts: { multiple?: boolean; kind?: 'image' | 'audio' | 'video' }, cb: (urls: string[]) => void) => void;
 
@@ -93,6 +94,8 @@ function MediaField({ field, value, onChange, pick }: { field: Field; value: str
 function ListField({ field, value, onChange, pick }: { field: Field; value: Data[]; onChange: (v: Data[]) => void; pick: PickMedia }) {
   const items = Array.isArray(value) ? value : [];
   const [open, setOpen] = useState<number | null>(null);
+  const [find, setFind] = useState('');
+  const [paste, setPaste] = useState<string | null>(null);
   const subs = field.fields || [];
   const imgKey = subs.find((f) => f.type === 'image')?.key;
   const set = (i: number, item: Data) => onChange(items.map((it, j) => (j === i ? item : it)));
@@ -106,7 +109,10 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
   };
   return (
     <div className="list-field">
+      {items.length > 8 ? <input className="lf-find" type="search" value={find} placeholder={`🔎 Tìm trong ${items.length} mục…`} aria-label="Tìm trong danh sách" onChange={(e) => setFind(e.target.value)} /> : null}
       {items.map((it, i) => {
+        const hay = plain(`${(field.itemTitleKey && it[field.itemTitleKey]) || ''} ${(field.itemSubKey && it[field.itemSubKey]) || ''}`);
+        if (items.length > 8 && open !== i && !hay.includes(plain(find))) return null;
         const title = (field.itemTitleKey && it[field.itemTitleKey]) || `${field.itemLabel || 'Mục'} ${i + 1}`;
         const thumb = imgKey ? it[imgKey] : '';
         return (
@@ -118,7 +124,7 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
               ) : (
                 <span className="lf-num">{it.icon || i + 1}</span>
               )}
-              <span className="lf-title">{String(title)}</span>
+              <span className="lf-title">{String(title)}{field.itemSubKey && it[field.itemSubKey] ? <small> · {String(it[field.itemSubKey])}</small> : null}</span>
               <span className="lf-tools" onClick={(e) => e.stopPropagation()}>
                 <button type="button" title="Lên" onClick={() => move(i, -1)}>↑</button>
                 <button type="button" title="Xuống" onClick={() => move(i, 1)}>↓</button>
@@ -129,7 +135,8 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
             {open === i ? (
               <div className="lf-body">
                 {subs.map((f) => (
-                  <FieldInput key={f.key} field={f} value={it[f.key]} onChange={(v) => set(i, { ...it, [f.key]: v })} pick={pick} />
+                  <FieldInput key={f.key} field={f} value={it[f.key]} onChange={(v) => set(i, { ...it, [f.key]: v })} pick={pick}
+                    suggest={f.suggest ? [...new Set(items.map((x) => String(x[f.key] || '').trim()).filter(Boolean))] : undefined} />
                 ))}
               </div>
             ) : null}
@@ -140,6 +147,7 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
         <button type="button" className="b-add" onClick={() => { onChange([...items, { ...(field.newItem || {}) }]); setOpen(items.length); }}>
           + Thêm {field.itemLabel?.toLowerCase() || 'mục'}
         </button>
+        {field.bulk === 'songs' && paste === null ? <button type="button" className="b-add alt" onClick={() => setPaste('')}>+ Dán nhiều bài</button> : null}
         {imgKey ? (
           <button
             type="button"
@@ -154,11 +162,22 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
           </button>
         ) : null}
       </div>
+      {paste !== null ? (
+        <div className="lf-paste">
+          <p>Dòng đầu của mỗi bài ghi <b>Tên bài | Ca sĩ | Tác giả</b>, bên dưới là lời. Giữa hai bài để một dòng <b>---</b></p>
+          <textarea rows={10} value={paste} aria-label="Dán nhiều bài hát" placeholder={'Tên bài 1 | Ca sĩ | Tác giả\nLời bài hát…\n---\nTên bài 2 | Ca sĩ | Tác giả\nLời bài hát…'} onChange={(e) => setPaste(e.target.value)} />
+          <div>
+            <button type="button" className="b-sm" disabled={!parseSongs(paste).length} onClick={() => { onChange([...items, ...parseSongs(paste)]); setPaste(null); }}>Thêm {parseSongs(paste).length} bài</button>
+            <button type="button" className="b-sm" onClick={() => setPaste(null)}>Huỷ</button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-export function FieldInput({ field, value, onChange, pick }: { field: Field; value: unknown; onChange: (v: unknown) => void; pick: PickMedia }) {
+export function FieldInput({ field, value, onChange, pick, suggest }: { field: Field; value: unknown; onChange: (v: unknown) => void; pick: PickMedia; suggest?: string[] }) {
+  const listId = useId();
   const v = value as string;
   let input;
   switch (field.type) {
@@ -200,7 +219,12 @@ export function FieldInput({ field, value, onChange, pick }: { field: Field; val
       input = <ListField field={field} value={value as Data[]} onChange={onChange} pick={pick} />;
       break;
     default:
-      input = <input type="text" value={v || ''} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />;
+      input = (
+        <>
+          <input type="text" value={v || ''} placeholder={field.placeholder} list={suggest ? listId : undefined} onChange={(e) => onChange(e.target.value)} />
+          {suggest ? <datalist id={listId}>{suggest.map((x) => <option key={x} value={x} />)}</datalist> : null}
+        </>
+      );
   }
   return (
     <div className={`field f-${field.type}`}>

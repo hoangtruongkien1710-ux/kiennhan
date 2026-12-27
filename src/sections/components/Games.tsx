@@ -7,7 +7,7 @@ import { Heading, Img, d } from './common';
 const list = (v: unknown): Data[] => (Array.isArray(v) ? (v as Data[]).filter(Boolean) : []);
 const lines = (v: unknown) => String(v || '').split('\n').map((s) => s.trim()).filter(Boolean);
 
-function burst(x: number, y: number, n = 16) {
+export function burst(x: number, y: number, n = 16) {
   if (typeof document === 'undefined') return;
   for (let i = 0; i < n; i++) {
     const el = document.createElement('span');
@@ -24,7 +24,7 @@ function burst(x: number, y: number, n = 16) {
     setTimeout(() => el.remove(), 1100);
   }
 }
-const burstAt = (el: Element | null) => {
+export const burstAt = (el: Element | null) => {
   if (!el) return;
   const r = el.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, 22);
@@ -156,6 +156,12 @@ export function Quiz({ data }: SectionProps) {
 }
 
 /* ============ 3. Hái trái tim ============ */
+// gap: mấy mili giây rơi thêm một tim; dur + vary: số giây một tim rơi hết quãng đường
+const CATCH_LEVEL: Record<string, { gap: number; dur: number; vary: number }> = {
+  easy: { gap: 520, dur: 2.6, vary: 2 },
+  fast: { gap: 250, dur: 1.7, vary: 1.2 },
+  crazy: { gap: 160, dur: 1.2, vary: 0.8 },
+};
 export function Catch({ data }: SectionProps) {
   const secs = Math.max(5, Number(data.seconds) || 20);
   const goal = Math.max(1, Number(data.goal) || 15);
@@ -166,16 +172,17 @@ export function Catch({ data }: SectionProps) {
   const id = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const emoji = String(data.emoji || '💗');
+  const lv = CATCH_LEVEL[String(data.level)] || CATCH_LEVEL.fast;
 
   const start = () => { setScore(0); setLeft(secs); setItems([]); setState('play'); };
   useEffect(() => {
     if (state !== 'play') return;
     const spawn = setInterval(() => {
-      setItems((a) => [...a.slice(-14), { id: ++id.current, x: 4 + Math.random() * 86, dur: 2.6 + Math.random() * 2, size: 34 + Math.random() * 22 }]);
-    }, 520);
+      setItems((a) => [...a.slice(-39), { id: ++id.current, x: Math.random(), dur: lv.dur + Math.random() * lv.vary, size: 34 + Math.random() * 22 }]);
+    }, lv.gap);
     const tick = setInterval(() => setLeft((s) => s - 1), 1000);
     return () => { clearInterval(spawn); clearInterval(tick); };
-  }, [state]);
+  }, [state, lv]);
   useEffect(() => {
     if (state === 'play' && left <= 0) { setState('end'); setItems([]); }
   }, [left, state]);
@@ -195,7 +202,7 @@ export function Catch({ data }: SectionProps) {
         <div className="gm-bar"><span>Điểm: <b>{score}</b>/{goal}</span><span>⏱ <b>{Math.max(0, left)}s</b></span></div>
         <div className="ct-field" ref={box}>
           {state === 'play' ? items.map((h) => (
-            <button key={h.id} type="button" className="ct-heart" aria-label="Hái tim" style={{ left: `${h.x}%`, fontSize: h.size, ['--dur' as string]: `${h.dur}s` }}
+            <button key={h.id} type="button" className="ct-heart" aria-label="Hái tim" style={{ left: `calc((100% - 92px) * ${h.x.toFixed(3)})`, fontSize: h.size, ['--dur' as string]: `${h.dur}s` }}
               onPointerDown={(e) => hit(h.id, e)} onAnimationEnd={() => setItems((a) => a.filter((x) => x.id !== h.id))}>{emoji}</button>
           )) : (
             <div className="ct-overlay">

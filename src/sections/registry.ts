@@ -22,6 +22,9 @@ export interface Field {
   // list
   itemLabel?: string;
   itemTitleKey?: string;
+  itemSubKey?: string; // dòng phụ dưới tên mục
+  bulk?: 'songs'; // nút dán nhiều mục một lần
+  suggest?: boolean; // gợi ý lại giá trị đã nhập ở các mục khác
   fields?: Field[];
   newItem?: Data;
 }
@@ -42,6 +45,35 @@ export interface SectionDef {
 }
 
 const img = (seed: string, w = 1200, h = 900) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
+
+// Dùng chung cho game một máy và game từ xa
+const CHALLENGES: Data[] = [
+  { emoji: '🤗', label: 'Ôm 20 giây', text: 'Ôm nhau thật chặt trong 20 giây, không ai được buông trước.' },
+  { emoji: '💌', label: 'Ba lời khen', text: 'Nói ba điều bạn thích nhất ở người ấy, không được trùng lần trước.' },
+  { emoji: '🍜', label: 'Mời một bữa', text: 'Bữa ăn tới bạn mời, món do người ấy chọn.' },
+  { emoji: '📸', label: 'Ảnh nhăn mặt', text: 'Chụp chung một tấm ảnh nhăn mặt xấu nhất có thể rồi lưu lại.' },
+  { emoji: '🎤', label: 'Hát tặng', text: 'Hát tặng người ấy một đoạn trong bài hát của hai đứa.' },
+  { emoji: '💆', label: 'Bóp vai', text: 'Bóp vai cho người ấy trong 5 phút.' },
+  { emoji: '🗺️', label: 'Hẹn hò mới', text: 'Lên kế hoạch cho một buổi hẹn ở nơi hai bạn chưa từng đến.' },
+  { emoji: '😘', label: 'Thơm má', text: 'Thơm má người ấy một cái thật kêu.' },
+];
+const CHALLENGE_FIELD: Field = {
+  key: 'items', label: 'Các thử thách (2 đến 12 ô)', type: 'list', itemLabel: 'Ô', itemTitleKey: 'label',
+  fields: [
+    { key: 'emoji', label: 'Biểu tượng', type: 'text' },
+    { key: 'label', label: 'Tên ngắn trên vòng quay', type: 'text', help: 'Tối đa 14 ký tự để không bị cắt' },
+    { key: 'text', label: 'Nội dung thử thách', type: 'textarea' },
+  ],
+  newItem: { emoji: '💗', label: 'Thử thách mới', text: 'Viết nội dung thử thách ở đây…' },
+};
+const PAIRS_FIELD: Field = {
+  key: 'pairs', label: 'Các cặp thẻ (tối đa 10)', type: 'list', itemLabel: 'Cặp', itemTitleKey: 'emoji',
+  fields: [
+    { key: 'emoji', label: 'Biểu tượng (emoji)', type: 'text', help: 'Dùng khi không chọn ảnh' },
+    { key: 'image', label: 'Hoặc ảnh (tuỳ chọn)', type: 'image' },
+  ],
+  newItem: { emoji: '💗', image: '' },
+};
 
 export const SECTION_DEFS: SectionDef[] = [
   {
@@ -791,14 +823,7 @@ export const SECTION_DEFS: SectionDef[] = [
       { key: 'title', label: 'Tiêu đề', type: 'text' },
       { key: 'subtitle', label: 'Mô tả', type: 'text' },
       { key: 'winText', label: 'Lời chúc khi thắng', type: 'text' },
-      {
-        key: 'pairs', label: 'Các cặp thẻ (tối đa 10)', type: 'list', itemLabel: 'Cặp', itemTitleKey: 'emoji',
-        fields: [
-          { key: 'emoji', label: 'Biểu tượng (emoji)', type: 'text', help: 'Dùng khi không chọn ảnh' },
-          { key: 'image', label: 'Hoặc ảnh (tuỳ chọn)', type: 'image' },
-        ],
-        newItem: { emoji: '💗', image: '' },
-      },
+      PAIRS_FIELD,
     ],
     defaults: {
       title: 'Trò chơi trí nhớ',
@@ -852,12 +877,179 @@ export const SECTION_DEFS: SectionDef[] = [
     fields: [
       { key: 'title', label: 'Tiêu đề', type: 'text' },
       { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'level', label: 'Tốc độ', type: 'select', options: [{ value: 'fast', label: 'Nhanh, nhiều tim' }, { value: 'crazy', label: 'Rất nhanh, mưa tim' }, { value: 'easy', label: 'Chậm, ít tim' }] },
       { key: 'emoji', label: 'Biểu tượng rơi', type: 'text', help: 'Ví dụ: 💗 🌸 ⭐' },
       { key: 'seconds', label: 'Thời gian chơi (giây)', type: 'number' },
       { key: 'goal', label: 'Số tim cần hái để thắng', type: 'number' },
       { key: 'winText', label: 'Lời khi thắng', type: 'text' },
     ],
-    defaults: { title: 'Hái trái tim', subtitle: 'Bạn hái được bao nhiêu trái tim của chúng mình?', emoji: '💗', seconds: 20, goal: 15, winText: 'Bạn đã hái trọn trái tim rồi đó!' },
+    defaults: { title: 'Hái trái tim', subtitle: 'Bạn hái được bao nhiêu trái tim của chúng mình?', level: 'fast', emoji: '💗', seconds: 20, goal: 25, winText: 'Bạn đã hái trọn trái tim rồi đó!' },
+  },
+  {
+    type: 'duocaro',
+    label: 'Chơi từ xa: Cờ caro trái tim',
+    icon: '💕',
+    description: 'Hai người ở hai máy, gửi link là chơi',
+    variants: [{ id: 'default', label: 'Bàn cờ caro' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'size', label: 'Cỡ bàn cờ', type: 'select', options: [{ value: '9', label: '9 x 9 (ô to, hợp điện thoại)' }, { value: '11', label: '11 x 11' }], help: 'Áp dụng cho phòng tạo sau khi lưu' },
+      { key: 'markA', label: 'Quân của người tạo phòng', type: 'text' },
+      { key: 'markB', label: 'Quân của người được mời', type: 'text' },
+      { key: 'winText', label: 'Lời khi thắng', type: 'text' },
+    ],
+    defaults: { title: 'Cờ caro trái tim', subtitle: 'Ở xa mấy cũng chơi được cùng nhau', size: '9', markA: '💗', markB: '🌸', winText: 'Người thua nợ một cái ôm nhé.' },
+  },
+  {
+    type: 'duomemory',
+    label: 'Chơi từ xa: Lật thẻ hai người',
+    icon: '🃏',
+    description: 'Thay phiên lật thẻ trên hai máy, ai nhiều cặp hơn thì thắng',
+    variants: [{ id: 'default', label: 'Lật thẻ thi đấu' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'winText', label: 'Lời khi thắng', type: 'text' },
+      PAIRS_FIELD,
+    ],
+    defaults: {
+      title: 'Lật thẻ cùng nhau',
+      subtitle: 'Mỗi người một máy, thay phiên tìm cặp giống nhau',
+      winText: 'Trí nhớ tốt thật đấy!',
+      pairs: ['💗', '🌸', '🍰', '✈️', '🎵', '🌙', '🧸', '🍓'].map((emoji) => ({ emoji, image: '' })),
+    },
+  },
+  {
+    type: 'duowheel',
+    label: 'Chơi từ xa: Vòng quay chung',
+    icon: '🎡',
+    description: 'Một người quay, cả hai máy cùng thấy thử thách',
+    variants: [{ id: 'default', label: 'Vòng quay chung' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'hint', label: 'Lời mời trước khi quay', type: 'text' },
+      CHALLENGE_FIELD,
+    ],
+    defaults: {
+      title: 'Vòng quay chung',
+      subtitle: 'Xa nhau vẫn nhận thử thách cùng nhau',
+      hint: 'Ai bấm Quay cũng được, cả hai máy cùng thấy kết quả.',
+      items: [
+        { emoji: '🤳', label: 'Gửi ảnh ngay', text: 'Chụp một tấm ngay bây giờ, không chỉnh sửa, gửi cho người kia.' },
+        { emoji: '🎤', label: 'Hát một câu', text: 'Gửi một đoạn ghi âm bạn hát một câu bất kỳ.' },
+        { emoji: '💌', label: 'Ba lời khen', text: 'Nhắn ba điều bạn thích nhất ở người ấy.' },
+        { emoji: '📹', label: 'Gọi video', text: 'Gọi video cho nhau ít nhất 5 phút.' },
+        { emoji: '🍜', label: 'Đặt món tặng', text: 'Đặt cho người ấy một món ăn hoặc một ly nước.' },
+        { emoji: '🤫', label: 'Kể bí mật', text: 'Kể một chuyện bạn chưa từng kể với người ấy.' },
+        { emoji: '📸', label: 'Ảnh cũ nhất', text: 'Tìm tấm ảnh cũ nhất của hai đứa trong máy rồi gửi lại.' },
+        { emoji: '🗓️', label: 'Hẹn ngày gặp', text: 'Chọn ngày gặp nhau tiếp theo và một nơi muốn đến.' },
+      ],
+    },
+  },
+  {
+    type: 'karaoke',
+    label: 'Karaoke',
+    icon: '🎤',
+    description: 'Danh sách bài hát kèm lời, tự xếp theo ca sĩ và tác giả',
+    variants: [
+      { id: 'singer', label: 'Xếp theo ca sĩ trước' },
+      { id: 'author', label: 'Xếp theo tác giả trước' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      {
+        key: 'items', label: 'Các bài hát', type: 'list', itemLabel: 'Bài hát', itemTitleKey: 'title', itemSubKey: 'singer', bulk: 'songs',
+        help: 'Nhập theo thứ tự nào cũng được, trang tự xếp theo ca sĩ và tác giả.',
+        fields: [
+          { key: 'title', label: 'Tên bài hát', type: 'text' },
+          { key: 'singer', label: 'Ca sĩ', type: 'text', suggest: true, help: 'Nhiều ca sĩ thì cách nhau bằng dấu phẩy' },
+          { key: 'author', label: 'Tác giả', type: 'text', suggest: true },
+          { key: 'audio', label: 'Nhạc (mp3)', type: 'audio', help: 'Tối đa 20MB mỗi bài. Nên dùng bản không lời (beat) để hát theo.' },
+          { key: 'lyrics', label: 'Lời bài hát', type: 'textarea' },
+        ],
+        newItem: { title: '', singer: '', author: '', audio: '', lyrics: '' },
+      },
+    ],
+    defaults: {
+      title: 'Karaoke của chúng mình',
+      subtitle: 'Chọn một bài rồi cùng hát nhé',
+      items: [
+        { title: 'Bài hát mẫu', singer: 'Tên ca sĩ', author: 'Tên tác giả', lyrics: 'Đây là chỗ hiện lời bài hát.\nMỗi câu nằm trên một dòng.\n\nCách một dòng trống\nđể tách các đoạn.' },
+      ],
+    },
+  },
+  {
+    type: 'wheel',
+    label: 'Game: Vòng quay tình yêu',
+    icon: '🎡',
+    description: 'Quay để nhận một thử thách dễ thương cho hai người',
+    variants: [{ id: 'default', label: 'Vòng quay' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'hint', label: 'Lời mời trước khi quay', type: 'text' },
+      CHALLENGE_FIELD,
+    ],
+    defaults: {
+      title: 'Vòng quay tình yêu',
+      subtitle: 'Quay trúng ô nào thì làm thử thách ô đó nhé',
+      hint: 'Bấm Quay để nhận thử thách của hai bạn.',
+      items: CHALLENGES,
+    },
+  },
+  {
+    type: 'whack',
+    label: 'Game: Trái tim ú òa',
+    icon: '🙈',
+    description: 'Tim ló ra ở 9 ô rồi trốn mất, chạm thật nhanh, tránh xương rồng',
+    variants: [{ id: 'default', label: 'Bảng 9 ô' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'emoji', label: 'Biểu tượng được điểm', type: 'text', help: 'Ví dụ: 💗 🌸 ⭐' },
+      { key: 'badEmoji', label: 'Biểu tượng bị trừ điểm', type: 'text' },
+      { key: 'seconds', label: 'Thời gian chơi (giây)', type: 'number' },
+      { key: 'goal', label: 'Số điểm để thắng', type: 'number' },
+      { key: 'winText', label: 'Lời khi thắng', type: 'text' },
+    ],
+    defaults: { title: 'Trái tim ú òa', subtitle: 'Tim ló ra rồi trốn mất, chạm thật nhanh nhé', emoji: '💗', badEmoji: '🌵', seconds: 25, goal: 20, winText: 'Nhanh tay như lúc nắm tay nhau vậy!' },
+  },
+  {
+    type: 'sequence',
+    label: 'Game: Nhớ thứ tự',
+    icon: '🧠',
+    description: 'Nhìn các ô sáng lên rồi bấm lại đúng thứ tự',
+    variants: [{ id: 'default', label: 'Bốn ô màu' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'e1', label: 'Biểu tượng ô 1', type: 'text' },
+      { key: 'e2', label: 'Biểu tượng ô 2', type: 'text' },
+      { key: 'e3', label: 'Biểu tượng ô 3', type: 'text' },
+      { key: 'e4', label: 'Biểu tượng ô 4', type: 'text' },
+      { key: 'goal', label: 'Số lượt cần qua để thắng', type: 'number' },
+      { key: 'winText', label: 'Lời khi thắng', type: 'text' },
+    ],
+    defaults: { title: 'Nhớ thứ tự', subtitle: 'Mỗi lượt dài thêm một nhịp, bạn nhớ được đến đâu?', e1: '💗', e2: '🌸', e3: '⭐', e4: '🍀', goal: 6, winText: 'Trí nhớ tuyệt vời, chắc nhớ cả ngày kỷ niệm nữa!' },
+  },
+  {
+    type: 'odd',
+    label: 'Game: Tìm hình khác',
+    icon: '🔍',
+    description: 'Tìm hình khác biệt trong bảng, càng lúc càng nhiều hình',
+    variants: [{ id: 'default', label: 'Bảng hình' }],
+    fields: [
+      { key: 'title', label: 'Tiêu đề', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'pairs', label: 'Các cặp hình', type: 'textarea', help: 'Mỗi dòng một cặp, cách nhau bằng dấu cách. Ví dụ: 💗 💖' },
+      { key: 'seconds', label: 'Thời gian chơi (giây)', type: 'number' },
+      { key: 'goal', label: 'Số hình cần tìm để thắng', type: 'number' },
+      { key: 'winText', label: 'Lời khi thắng', type: 'text' },
+    ],
+    defaults: { title: 'Tìm hình khác', subtitle: 'Một hình không giống các hình còn lại', pairs: '💗 💖\n🌸 🌺\n🐶 🐻\n🍓 🍒\n😊 😄\n🐱 🦊\n🌷 🌹\n🍰 🧁', seconds: 30, goal: 12, winText: 'Mắt tinh quá, tìm đâu cũng thấy nhau!' },
   },
   {
     type: 'scratch',
@@ -955,6 +1147,23 @@ export const SECTION_DEFS: SectionDef[] = [
 ];
 
 export const DEF_MAP: Record<string, SectionDef> = Object.fromEntries(SECTION_DEFS.map((d) => [d.type, d]));
+
+// Nhóm hiển thị trong cửa sổ "Thêm khối". Loại nào quên khai báo sẽ tự vào nhóm "Khác".
+const GROUP_TYPES: { id: string; label: string; icon: string; types: string[] }[] = [
+  { id: 'open', label: 'Mở đầu và kết', icon: '💞', types: ['hero', 'couple', 'counter', 'footer'] },
+  { id: 'story', label: 'Kỷ niệm', icon: '📖', types: ['story', 'timeline', 'places', 'stats', 'bucket', 'playlist'] },
+  { id: 'media', label: 'Ảnh và video', icon: '🖼️', types: ['gallery', 'slider', 'banner', 'video', 'videos'] },
+  { id: 'words', label: 'Lời yêu thương', icon: '💌', types: ['letter', 'poem', 'quote', 'sayings', 'reasons', 'chat', 'faq', 'richtext'] },
+  { id: 'game', label: 'Vui chơi', icon: '🎮', types: ['karaoke', 'catch', 'whack', 'memory', 'sequence', 'odd', 'puzzle', 'quiz', 'wheel', 'scratch', 'ask'] },
+  { id: 'duo', label: 'Chơi từ xa', icon: '💕', types: ['duocaro', 'duomemory', 'duowheel'] },
+  { id: 'extra', label: 'Trang trí', icon: '🎀', types: ['flip', 'kiss', 'divider'] },
+];
+export const SECTION_GROUPS: { id: string; label: string; icon: string; defs: SectionDef[] }[] = (() => {
+  const known = new Set(GROUP_TYPES.flatMap((g) => g.types));
+  const out = GROUP_TYPES.map(({ types, ...g }) => ({ ...g, defs: types.map((t) => DEF_MAP[t]).filter(Boolean) }));
+  const rest = SECTION_DEFS.filter((d) => !known.has(d.type));
+  return rest.length ? [...out, { id: 'other', label: 'Khác', icon: '✨', defs: rest }] : out;
+})();
 
 export function newId() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

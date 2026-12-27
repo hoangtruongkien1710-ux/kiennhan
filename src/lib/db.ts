@@ -55,6 +55,15 @@ async function initSchema() {
     ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_progress INT;
     ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_step TEXT;
     ALTER TABLE media ADD COLUMN IF NOT EXISTS thumb BYTEA;
+    CREATE TABLE IF NOT EXISTS rooms (
+      code TEXT PRIMARY KEY,
+      game TEXT NOT NULL,
+      state JSONB NOT NULL,
+      names TEXT[] NOT NULL,
+      tokens TEXT[] NOT NULL,
+      v INT NOT NULL DEFAULT 1,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
   `);
   const { rowCount } = await db.query('SELECT 1 FROM settings WHERE id = 1');
   if (!rowCount) {

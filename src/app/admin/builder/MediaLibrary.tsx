@@ -122,6 +122,29 @@ export default function MediaLibrary({
       }
       return setBusy('');
     }
+    if (kind === 'audio') {
+      // Mỗi lần một bài: gửi chung nhiều file lớn sẽ tốn bộ nhớ máy chủ
+      const added: MediaItem[] = [];
+      const errs: string[] = [];
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        setBusy(`Đang tải lên ${i + 1}/${list.length}: ${f.name}`);
+        if (f.size > 20 * 1024 * 1024) { errs.push(`${f.name}: quá lớn (tối đa 20MB)`); continue; }
+        const one = new FormData();
+        one.append('file', /\.mp3$/i.test(f.name) && !f.type.startsWith('audio/') ? new File([f], f.name, { type: 'audio/mpeg' }) : f);
+        const r = await fetch('/api/admin/media', { method: 'POST', body: one }).catch(() => null);
+        const d = r ? await r.json().catch(() => ({})) : {};
+        if (r?.ok && Array.isArray(d) && d.length) added.push(d[0]);
+        else errs.push(`${f.name}: ${d.error || (r?.ok ? 'không phải file nhạc' : 'tải lên thất bại')}`);
+      }
+      setBusy('');
+      setItems((x) => [...added, ...x]);
+      const urls = added.map((m) => m.url);
+      if (urls.length) setSel((s) => (multiple ? [...s, ...urls] : urls.slice(0, 1)));
+      if (fileRef.current) fileRef.current.value = '';
+      if (errs.length) alert(errs.join('\n'));
+      return;
+    }
     const fd = new FormData();
     for (let i = 0; i < list.length; i++) {
       setBusy(`Đang xử lý ${i + 1}/${list.length}…`);
@@ -141,7 +164,7 @@ export default function MediaLibrary({
   };
 
   const del = async (m: MediaItem) => {
-    if (!confirm(`Xoá "${m.name}" khỏi thư viện? Những chỗ đang dùng ảnh này sẽ bị trống.`)) return;
+    if (!confirm(`Xoá "${m.name}" khỏi thư viện? Những chỗ đang dùng ${kind === 'audio' ? 'bản nhạc' : kind === 'video' ? 'video' : 'ảnh'} này sẽ bị trống.`)) return;
     await fetch(`/api/admin/media/${m.id}`, { method: 'DELETE' });
     setItems((x) => x.filter((i) => i.id !== m.id));
     setSel((s) => s.filter((u) => u !== m.url));
@@ -163,8 +186,9 @@ export default function MediaLibrary({
           onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}
           onClick={() => fileRef.current?.click()}
         >
-          <input ref={fileRef} type="file" hidden multiple accept={kind + '/*'} onChange={(e) => e.target.files && upload(e.target.files)} />
+          <input ref={fileRef} type="file" hidden multiple accept={kind === 'audio' ? 'audio/*,.mp3,.m4a' : kind + '/*'} onChange={(e) => e.target.files && upload(e.target.files)} />
           {busy ? <b>{busy}</b> : <><b>Kéo thả {kind === 'audio' ? 'file nhạc' : kind === 'video' ? 'video' : 'ảnh'} vào đây</b> hoặc bấm để chọn từ máy</>}
+          {kind === 'audio' ? <small>File mp3 hoặc m4a, tối đa 20MB mỗi bài</small> : null}
           {kind === 'image' ? <small>Ảnh lớn sẽ tự động được thu nhỏ để trang tải nhanh hơn</small> : null}
         </div>
         <div className="url-row">

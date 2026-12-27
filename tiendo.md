@@ -78,3 +78,10 @@ Tổng: 22 loại section, 59 bố cục. Build qua; vẫn chưa xem bằng mắ
 - Sửa cửa sổ thư viện ảnh trong admin: nhiều ảnh thì các hàng bị ép, ảnh chồng lên nhau (`.media-grid` thêm `grid-auto-rows: max-content`). Đã lên VPS 27/12.
 - Điện thoại: vuốt dọc trên ảnh ở dải cuộn ngang (chặng đường ngang, thư viện ảnh/video dạng dải) giờ cuộn được cả trang; trước đó dải bị dư 26px chiều dọc nên giữ mất cú vuốt. Đã lên VPS 27/12.
 - Game Hái trái tim: máy tắt hiệu ứng chuyển động thì tim không rơi, kẹt ngoài khung nên không thấy gì. Giờ tim vẫn rơi (bỏ xoay). Đã lên VPS 27/12.
+- Hái trái tim: thêm lựa chọn "Tốc độ" (nhanh = mặc định, rất nhanh, chậm như cũ), nhiều tim hơn khoảng 2 lần, tim không bị cắt ở mép.
+- 3 game mới (`GamesMore.tsx`): Trái tim ú òa, Nhớ thứ tự, Tìm hình khác. Tổng 35 loại section. Đã thử local, Đã lên VPS và GitHub 27/12.
+- Game Vòng quay tình yêu (`Wheel.tsx`): quay ngẫu nhiên nhận thử thách, 2-12 ô, có 8 thử thách mẫu. Tổng 36 loại section. Đã lên VPS và GitHub 27/12.
+- Admin, cửa sổ "Thêm khối": gom 36 loại khối thành 6 nhóm thu gọn (`SECTION_GROUPS` trong registry), có ô tìm không cần gõ dấu. Đã lên VPS và GitHub 27/12.
+- Khối Karaoke (`Karaoke.tsx`): bài hát kèm lời, tự xếp theo ca sĩ / tác giả / tên bài, tìm không dấu, màn hình lời chữ to có tự cuộn. Admin: dán nhiều bài một lần, gợi ý tên đã nhập, tìm trong danh sách dài. Tổng 37 loại section. Đã lên VPS và GitHub 27/12.
+- 3 game chơi từ xa cho hai người (`Duo.tsx`, luật ở `src/lib/rooms.ts`, API công khai `/api/room`, bảng `rooms`): cờ caro trái tim, lật thẻ hai người, vòng quay chung. Tạo phòng, gửi link `?phong=MÃ`, hai máy hỏi máy chủ mỗi giây. Máy chủ giữ ván và kiểm tra lượt; phòng không dùng 3 ngày tự xoá, tối đa 300 phòng. Tổng 40 loại section, thêm nhóm "Chơi từ xa". Đã thử local bằng hai trình duyệt, Đã lên VPS và GitHub 27/12.
+- Karaoke có nhạc: mỗi bài có ô "Nhạc (mp3)" (mp3/m4a, tối đa 20MB, lưu trong bảng media), màn hình lời có nút phát, thanh tua, thời gian; đổi bài hoặc đóng là dừng. Nhạc nền của trang tự tạm dừng khi mở bài hát (sự kiện `kb-hold-music`). Thư viện nhạc tải từng file một. Đã lên VPS và GitHub 27/12.

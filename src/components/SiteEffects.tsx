@@ -181,10 +181,23 @@ function useClickHearts(enabled: boolean) {
 function MusicPlayer({ url, title, autoplay }: { url: string; title: string; autoplay: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const held = useRef(false); // karaoke đang mở bài hát: không phát nhạc nền chồng lên
+  useEffect(() => {
+    let back = false;
+    const hold = (e: Event) => {
+      const a = audio.current;
+      held.current = !!(e as CustomEvent).detail;
+      if (!a) return;
+      if (held.current) { back = !a.paused; a.pause(); } else if (back) { back = false; a.play().catch(() => {}); }
+    };
+    window.addEventListener('kb-hold-music', hold);
+    return () => window.removeEventListener('kb-hold-music', hold);
+  }, []);
   useEffect(() => {
     if (!autoplay) return;
     const start = () => {
-      audio.current?.play().then(() => setPlaying(true)).catch(() => {});
+      if (held.current) return;
+      audio.current?.play().catch(() => {});
       window.removeEventListener('pointerdown', start);
     };
     window.addEventListener('pointerdown', start);
@@ -193,12 +206,11 @@ function MusicPlayer({ url, title, autoplay }: { url: string; title: string; aut
   const toggle = () => {
     const a = audio.current;
     if (!a) return;
-    if (a.paused) a.play().then(() => setPlaying(true)).catch(() => {});
-    else { a.pause(); setPlaying(false); }
+    if (a.paused) a.play().catch(() => {}); else a.pause();
   };
   return (
     <div className={`music ${playing ? 'playing' : ''}`}>
-      <audio ref={audio} src={url} loop preload="none" />
+      <audio ref={audio} src={url} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       <button type="button" onClick={toggle} aria-label={playing ? 'Tắt nhạc' : 'Bật nhạc'}>
         <span className="vinyl"><span>♪</span></span>
       </button>

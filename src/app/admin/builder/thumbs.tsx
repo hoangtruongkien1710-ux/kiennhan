@@ -319,6 +319,45 @@ const T: Record<string, ReactNode> = {
   'catch:default': (
     <g>{Head(4)}{R(14, 22, 132, 70, 'w', 5)}{Hrt(40, 34, 1.3)}{Hrt(86, 52, 1)}{Hrt(116, 38, 1.4)}{Hrt(62, 72, 0.9)}{R(60, 82, 40, 7, 'a', 3)}</g>
   ),
+  'duocaro:default': (
+    <g>{Array.from({ length: 25 }, (_, i) => <g key={i}>{R(40 + (i % 5) * 16, 10 + Math.floor(i / 5) * 16, 15, 15, 'w', 2)}{i % 6 === 0 ? Hrt(47.5 + (i % 5) * 16, 13 + Math.floor(i / 5) * 16, 0.9) : i === 7 || i === 11 || i === 13 ? <circle cx={47.5 + (i % 5) * 16} cy={17.5 + Math.floor(i / 5) * 16} r="4" className="b" /> : null}</g>)}</g>
+  ),
+  'duomemory:default': (
+    <g>{R(14, 6, 60, 12, 'a', 6)}{R(86, 6, 60, 12, 'c', 6)}{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <g key={i}>{R(18 + (i % 4) * 32, 26 + Math.floor(i / 4) * 35, 28, 31, i === 2 || i === 5 ? 'w' : 'a', 4)}{i === 2 || i === 5 ? Hrt(32 + (i % 4) * 32, 37 + Math.floor(i / 4) * 35, 1) : null}</g>)}</g>
+  ),
+  'duowheel:default': (
+    <g>
+      {[44, 116].map((x) => <g key={x}>
+        {R(x - 32, 8, 64, 84, 'w', 7)}
+        <circle cx={x} cy="46" r="25" className="c" />
+        <path className="a" d={`M${x} 46 L${x} 21 A25 25 0 0 1 ${x + 25} 46Z M${x} 46 L${x} 71 A25 25 0 0 1 ${x - 25} 46Z`} />
+        <circle cx={x} cy="46" r="6" className="w" />{L(x - 20, 80, 40)}
+      </g>)}
+    </g>
+  ),
+  'karaoke:singer': (
+    <g>{R(30, 8, 100, 10, 'w', 5)}{R(30, 24, 30, 9, 'a', 4)}{R(64, 24, 30, 9, 'c', 4)}{R(98, 24, 32, 9, 'c', 4)}{[0, 1, 2, 3, 4, 5].map((i) => <g key={i}>{R(18 + (i % 2) * 64, 42 + Math.floor(i / 2) * 18, 60, 14, 'w', 4)}{Hrt(26 + (i % 2) * 64, 46 + Math.floor(i / 2) * 18, 0.6)}{L(34 + (i % 2) * 64, 47 + Math.floor(i / 2) * 18, 34)}</g>)}</g>
+  ),
+  'karaoke:author': (
+    <g>{R(30, 8, 100, 10, 'w', 5)}{R(30, 24, 30, 9, 'c', 4)}{R(64, 24, 30, 9, 'a', 4)}{R(98, 24, 32, 9, 'c', 4)}{[0, 1, 2, 3, 4, 5].map((i) => <g key={i}>{R(18 + (i % 2) * 64, 42 + Math.floor(i / 2) * 18, 60, 14, 'w', 4)}{Hrt(26 + (i % 2) * 64, 46 + Math.floor(i / 2) * 18, 0.6)}{L(34 + (i % 2) * 64, 47 + Math.floor(i / 2) * 18, 34)}</g>)}</g>
+  ),
+  'wheel:default': (
+    <g>
+      <circle cx="80" cy="52" r="38" className="c" />
+      <path className="a" d="M80 52 L80 14 A38 38 0 0 1 106.9 25.1Z M80 52 L118 52 A38 38 0 0 1 106.9 78.9Z M80 52 L80 90 A38 38 0 0 1 53.1 78.9Z M80 52 L42 52 A38 38 0 0 1 53.1 25.1Z" />
+      <circle cx="80" cy="52" r="10" className="w" />{Hrt(80, 47, 1)}
+      <path className="b" d="M74 6 H86 L80 18Z" />
+    </g>
+  ),
+  'whack:default': (
+    <g>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <g key={i}>{R(41 + (i % 3) * 27, 11 + Math.floor(i / 3) * 27, 24, 24, 'c', 12)}{i === 1 || i === 5 || i === 6 ? Hrt(53 + (i % 3) * 27, 17 + Math.floor(i / 3) * 27, 1.2) : null}</g>)}</g>
+  ),
+  'sequence:default': (
+    <g>{R(44, 14, 34, 34, 'a', 7)}{R(82, 14, 34, 34, 'c', 7)}{R(44, 52, 34, 34, 'c', 7)}{R(82, 52, 34, 34, 'b', 7)}</g>
+  ),
+  'odd:default': (
+    <g>{Array.from({ length: 12 }, (_, i) => <g key={i}>{i === 6 ? R(36 + (i % 4) * 24, 16 + Math.floor(i / 4) * 24, 16, 16, 'a', 8) : Hrt(44 + (i % 4) * 24, 18 + Math.floor(i / 4) * 24, 1.2)}</g>)}</g>
+  ),
   'scratch:default': (
     <g>{Head(4)}{[0, 1, 2].map((i) => <g key={i}>{R(10 + i * 50, 28, 44, 52, i === 0 ? 'w' : 'c', 5)}{i === 0 ? <g>{Hrt(32, 48, 1.2)}{L(18, 64, 28, 'a')}</g> : null}</g>)}</g>
   ),

@@ -14,6 +14,10 @@ import Video from './components/Video';
 import VideoGallery from './components/VideoGallery';
 import Poem from './components/Poem';
 import { Memory, Quiz, Catch, Scratch, Ask, Puzzle } from './components/Games';
+import { Whack, Sequence, Odd } from './components/GamesMore';
+import Wheel from './components/Wheel';
+import Karaoke from './components/Karaoke';
+import { DuoCaro, DuoMemory, DuoWheel } from './components/Duo';
 import Slider from './components/Slider';
 import { Stats, Reasons, Chat, Places, Playlist, Flip, Banner, RichText, Faq, Divider, Kiss } from './components/Extras';
 import Footer from './components/Footer';
@@ -34,6 +38,14 @@ export const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   memory: Memory,
   quiz: Quiz,
   catch: Catch,
+  duocaro: DuoCaro,
+  duomemory: DuoMemory,
+  duowheel: DuoWheel,
+  karaoke: Karaoke,
+  wheel: Wheel,
+  whack: Whack,
+  sequence: Sequence,
+  odd: Odd,
   scratch: Scratch,
   ask: Ask,
   puzzle: Puzzle,
