@@ -8,6 +8,7 @@ export type FieldType =
   | 'video'
   | 'date'
   | 'number'
+  | 'range' // thanh kéo 0-100
   | 'toggle'
   | 'select'
   | 'list';
@@ -25,6 +26,7 @@ export interface Field {
   itemSubKey?: string; // dòng phụ dưới tên mục
   bulk?: 'songs'; // nút dán nhiều mục một lần
   suggest?: boolean; // gợi ý lại giá trị đã nhập ở các mục khác
+  fallback?: number; // vị trí thanh kéo khi chưa chỉnh lần nào
   check?: 'youtube'; // báo ngay khi link dán vào không đúng loại
   fields?: Field[];
   newItem?: Data;
@@ -93,6 +95,9 @@ export const SECTION_DEFS: SectionDef[] = [
       { key: 'subtitle', label: 'Mô tả', type: 'textarea' },
       { key: 'dateText', label: 'Ngày hiển thị', type: 'text', placeholder: '14 · 02 · 2020' },
       { key: 'image', label: 'Ảnh chính', type: 'image' },
+      { key: 'fit', label: 'Cách hiện ảnh (bố cục toàn màn hình)', type: 'select', options: [{ value: 'cover', label: 'Phủ kín màn hình (hợp ảnh ngang)' }, { value: 'whole', label: 'Hiện gần trọn ảnh, chữ không đè lên mặt (hợp ảnh dọc)' }], help: 'Kiểu gần trọn ảnh: máy tính thì chữ nằm bên phải, điện thoại thì chữ nằm dưới ảnh' },
+      { key: 'posX', label: 'Dịch ảnh sang trái / phải', type: 'range', fallback: 50, help: 'Kéo về bên trái để thấy phần bên trái của ảnh. Thấy rõ nhất khi xem ở khung điện thoại' },
+      { key: 'posY', label: 'Dịch ảnh lên / xuống', type: 'range', fallback: 30, help: 'Kéo về bên phải để thấy phần dưới của ảnh' },
       { key: 'image2', label: 'Ảnh 2 (bố cục polaroid)', type: 'image' },
       { key: 'image3', label: 'Ảnh 3 (bố cục polaroid)', type: 'image' },
       { key: 'buttonText', label: 'Chữ trên nút', type: 'text' },

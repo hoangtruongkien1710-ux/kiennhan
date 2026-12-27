@@ -190,6 +190,11 @@ export function FieldInput({ field, value, onChange, pick, suggest }: { field: F
     case 'number':
       input = <input type="number" value={v ?? ''} onChange={(e) => onChange(Number(e.target.value))} />;
       break;
+    case 'range': {
+      const n = Number(value ?? field.fallback ?? 50);
+      input = <input type="range" min={0} max={100} step={1} value={n} onChange={(e) => onChange(Number(e.target.value))} />;
+      break;
+    }
     case 'toggle':
       input = (
         <label className="switch">

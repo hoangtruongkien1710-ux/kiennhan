@@ -84,9 +84,14 @@ export default function Hero(p: SectionProps) {
     );
   }
 
+  const pos = (v: unknown, def: number) => `${Math.min(100, Math.max(0, Number(v ?? def)))}%`;
+  const whole = data.fit === 'whole';
   return (
-    <section className="sec hero hero-full">
-      <div className="hero-bg" data-parallax><Img src={data.image} /></div>
+    <section className={`sec hero hero-full ${whole ? 'hero-whole' : ''}`} style={{ ['--px' as string]: pos(data.posX, 50), ['--pyy' as string]: pos(data.posY, 30) } as CSSProperties}>
+      <div className="hero-bg" data-parallax>
+        {whole ? <div className="hero-blur" aria-hidden><Img src={data.image} alt="" /></div> : null}
+        <Img src={data.image} />
+      </div>
       <div className="hero-veil" />
       <Floaters />
       <div className="hero-content">
