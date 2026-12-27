@@ -8,7 +8,7 @@ const list = (v: unknown): Data[] => (Array.isArray(v) ? (v as Data[]).filter(Bo
 
 function Thumb({ it }: { it: Data }) {
   const t = thumbOf(it);
-  if (t.img) return <img src={t.img} alt={it.title || ''} loading="lazy" />; // eslint-disable-line @next/next/no-img-element
+  if (t.img) return <img src={t.img} alt={it.title || ''} loading="lazy" onError={(e) => { const im = e.currentTarget; const m = /^\/media\/vt\/([\w-]+)$/.exec(im.getAttribute('src') || ''); if (m) im.src = `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`; }} />; // eslint-disable-line @next/next/no-img-element
   if (t.video) return <video src={`${t.video}#t=0.1`} muted playsInline preload="metadata" />;
   return <div className="vd-empty">🎞️</div>;
 }

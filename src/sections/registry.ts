@@ -266,6 +266,43 @@ export const SECTION_DEFS: SectionDef[] = [
     },
   },
   {
+    type: 'sayings',
+    label: 'Câu nói ngắn',
+    icon: '💬',
+    description: 'Nhiều câu nói ngắn, dễ thương xen giữa các phần',
+    variants: [
+      { id: 'rotate', label: 'Hiện lần lượt từng câu' },
+      { id: 'marquee', label: 'Dải chữ chạy ngang' },
+      { id: 'cards', label: 'Thẻ nhỏ' },
+    ],
+    fields: [
+      { key: 'title', label: 'Tiêu đề (có thể để trống)', type: 'text' },
+      { key: 'subtitle', label: 'Mô tả', type: 'text' },
+      { key: 'seconds', label: 'Số giây mỗi câu (kiểu hiện lần lượt)', type: 'number' },
+      {
+        key: 'items', label: 'Các câu nói', type: 'list', itemLabel: 'Câu', itemTitleKey: 'text',
+        fields: [
+          { key: 'text', label: 'Câu nói', type: 'textarea' },
+          { key: 'author', label: 'Người nói (có thể để trống)', type: 'text' },
+        ],
+        newItem: { text: 'Một câu nói thật ngắn…', author: '' },
+      },
+    ],
+    defaults: {
+      title: '',
+      subtitle: '',
+      seconds: 5,
+      items: [
+        { text: 'Có em, ngày thường cũng thành ngày đẹp.', author: '' },
+        { text: 'Đi đâu cũng được, miễn là đi cùng nhau.', author: '' },
+        { text: 'Nhà là nơi có em đợi anh về.', author: '' },
+        { text: 'Thương em từ những điều nhỏ nhất.', author: '' },
+        { text: 'Hôm nay yêu em nhiều hơn hôm qua một chút.', author: '' },
+        { text: 'Cảm ơn em vì đã nắm tay anh.', author: '' },
+      ],
+    },
+  },
+  {
     type: 'letter',
     label: 'Thư tình',
     icon: '💌',

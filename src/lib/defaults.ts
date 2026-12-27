@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   effect: 'petals',
   clickHearts: true,
   grain: false,
+  imgFit: 'contain',
   musicUrl: '',
   musicTitle: 'Bài hát của chúng mình',
   musicAutoplay: false,

@@ -21,6 +21,15 @@ const Head = (y = 10) => (
 );
 
 const T: Record<string, ReactNode> = {
+  'sayings:rotate': (
+    <g>{Hrt(80, 18)}{L(35, 42, 90, 'a')}{L(50, 50, 60)}<circle cx="66" cy="74" r="6" className="c" /><circle cx="94" cy="74" r="6" className="c" /></g>
+  ),
+  'sayings:marquee': (
+    <g>{R(0, 36, 160, 28, 'c', 0)}{L(-10, 48, 44, 'a')}{Hrt(44, 45, 0.8)}{L(54, 48, 50, 'a')}{Hrt(114, 45, 0.8)}{L(124, 48, 44, 'a')}</g>
+  ),
+  'sayings:cards': (
+    <g>{[0, 1, 2, 3, 4, 5].map((i) => <g key={i}>{R(14 + (i % 3) * 46, 18 + Math.floor(i / 3) * 34, 40, 28, 'c', 4)}{L(20 + (i % 3) * 46, 28 + Math.floor(i / 3) * 34, 28, 'a')}{L(20 + (i % 3) * 46, 35 + Math.floor(i / 3) * 34, 20)}</g>)}</g>
+  ),
   'hero:fullscreen': (
     <g>
       {Img(0, 0, 160, 100, 0)}

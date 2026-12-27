@@ -1,0 +1,8 @@
+FROM node:22-alpine
+RUN apk add --no-cache ffmpeg
+WORKDIR /worker
+RUN npm init -y >/dev/null && npm i pg@8 --no-audit --no-fund
+COPY worker/preview-worker.mjs ./
+RUN mkdir -p /work && chown node:node /work
+USER node
+CMD ["node", "preview-worker.mjs"]

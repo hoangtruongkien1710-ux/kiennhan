@@ -7,6 +7,7 @@ import Story from './components/Story';
 import Timeline from './components/Timeline';
 import Gallery from './components/Gallery';
 import Quote from './components/Quote';
+import Sayings from './components/Sayings';
 import Letter from './components/Letter';
 import Bucket from './components/Bucket';
 import Video from './components/Video';
@@ -25,6 +26,7 @@ export const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   timeline: Timeline,
   gallery: Gallery,
   quote: Quote,
+  sayings: Sayings,
   letter: Letter,
   bucket: Bucket,
   video: Video,

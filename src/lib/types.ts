@@ -10,6 +10,7 @@ export interface SiteSettings {
   effect: EffectId;
   clickHearts: boolean;
   grain: boolean;
+  imgFit?: 'contain' | 'top' | 'center';
   musicUrl: string;
   musicTitle: string;
   musicAutoplay: boolean;
@@ -45,4 +46,6 @@ export interface MediaItem {
   size: number;
   url: string;
   created_at: string;
+  preview?: string | null;
+  progress?: number | null;
 }

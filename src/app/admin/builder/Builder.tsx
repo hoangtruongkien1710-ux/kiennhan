@@ -152,6 +152,54 @@ export default function Builder({ initial, initialPages }: { initial: PageState;
       return { ...s, sections: arr };
     });
   };
+  /* ---------- sao chép / dán khối (giữa các trang) ---------- */
+  const CLIP = 'kn-section-clipboard';
+  const [clip, setClip] = useState<Section | null>(null);
+  const [toast, setToast] = useState('');
+  const say = (m: string) => { setToast(m); setTimeout(() => setToast((t) => (t === m ? '' : t)), 3200); };
+  useEffect(() => {
+    try { const raw = localStorage.getItem(CLIP); if (raw) setClip(JSON.parse(raw)); } catch { /* bỏ qua */ }
+  }, []);
+  const copySection = (i: number) => {
+    const sec = clone(sections[i]);
+    setClip(sec);
+    try { localStorage.setItem(CLIP, JSON.stringify(sec)); } catch { /* bỏ qua */ }
+    navigator.clipboard?.writeText(JSON.stringify({ kn: 1, section: sec })).catch(() => {});
+    say(`Đã sao chép "${DEF_MAP[sec.type]?.label}". Chuyển sang trang khác rồi bấm "Dán khối".`);
+  };
+  const insertAt = (arr: Section[]) => {
+    const i = sections.findIndex((x) => x.id === selected);
+    if (i >= 0) return i + 1;
+    const last = arr[arr.length - 1];
+    return last?.type === 'footer' ? arr.length - 1 : arr.length;
+  };
+  const pasteSection = (src: Section | null) => {
+    if (!src || !DEF_MAP[src.type]) return say('Chưa có khối nào được sao chép.');
+    const def = DEF_MAP[src.type];
+    const copy: Section = { ...clone(src), id: newId(), visible: true, variant: def.variants.some((v) => v.id === src.variant) ? src.variant : def.variants[0].id };
+    const at = insertAt(sections);
+    setState((s) => ({ ...s, sections: [...s.sections.slice(0, at), copy, ...s.sections.slice(at)] }));
+    setSelected(copy.id);
+    say(`Đã dán "${def.label}" vào trang này.`);
+  };
+  const pasteFromCode = () => {
+    const raw = prompt('Dán mã khối đã sao chép (từ máy/website khác):');
+    if (!raw) return;
+    try {
+      const j = JSON.parse(raw);
+      pasteSection(j.section ?? j);
+    } catch { say('Mã không hợp lệ.'); }
+  };
+  const copyToPage = async (i: number, target: string) => {
+    if (target === '__none') return;
+    if (target === slug) return duplicate(i);
+    const r = await fetch('/api/admin/page/copy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ toSlug: target, section: sections[i] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return alert(j.error || 'Không sao chép được');
+    const t = pages.find((p) => p.slug === target);
+    say(`Đã sao chép sang trang "${t?.title}". Mở trang đó để chỉnh tiếp.`);
+  };
+
   const pick: PickMedia = (opts, cb) => setPicker({ ...opts, cb });
 
   // hành động gửi từ thanh công cụ trong khung xem trước
@@ -290,6 +338,7 @@ export default function Builder({ initial, initialPages }: { initial: PageState;
                       <span className="sl-tools" onClick={(e) => e.stopPropagation()}>
                         <button title={s.visible ? 'Ẩn' : 'Hiện'} onClick={() => updateSection(s.id, { visible: !s.visible })}>{s.visible ? '👁' : '🚫'}</button>
                         <button title="Nhân bản" onClick={() => duplicate(i)}>⧉</button>
+                        <button title="Sao chép để dán sang trang khác" onClick={() => copySection(i)}>📋</button>
                         <button title="Xoá" className="danger" onClick={() => remove(i)}>🗑</button>
                       </span>
                     </div>
@@ -302,6 +351,12 @@ export default function Builder({ initial, initialPages }: { initial: PageState;
                 onDrop={() => { if (dragIdx !== null) move(dragIdx, sections.length); setDragIdx(null); setOverIdx(null); }}
               />
               <button className="b-add big" onClick={() => setAdding(sections.length)}>＋ Thêm khối mới</button>
+              <div className="paste-row">
+                <button className="b-ghost" disabled={!clip} onClick={() => pasteSection(clip)} title="Dán khối bạn đã sao chép (📋) từ trang khác">
+                  📋 Dán khối{clip ? `: ${DEF_MAP[clip.type]?.label ?? ''}` : ''}
+                </button>
+                <button className="b-ghost" onClick={pasteFromCode} title="Dán mã khối sao chép từ website khác (ví dụ từ bản VPS)">📥 Dán mã…</button>
+              </div>
               <p className="hint">Mẹo: kéo thả để đổi thứ tự · bấm vào khối trong khung xem trước để chỉnh sửa · Ctrl+S để lưu</p>
             </div>
           ) : tab === 'pages' ? (
@@ -376,6 +431,14 @@ export default function Builder({ initial, initialPages }: { initial: PageState;
                 ))}
               </div>
               <div className="ed-foot">
+                <div className="copy-row">
+                  <label className="f-label">Sao chép khối này sang trang khác</label>
+                  <select value="__none" onChange={(e) => copyToPage(sections.findIndex((x) => x.id === sel.id), e.target.value)}>
+                    <option value="__none">Chọn trang…</option>
+                    {pages.map((p) => <option key={p.slug} value={p.slug}>{p.slug === slug ? `${p.title} (trang này)` : p.title}</option>)}
+                  </select>
+                  <button className="b-ghost" onClick={() => copySection(sections.findIndex((x) => x.id === sel.id))}>📋 Sao chép để dán (kể cả sang website khác)</button>
+                </div>
                 <label className="switch-row">
                   <span>Hiển thị khối này</span>
                   <label className="switch">
@@ -399,6 +462,7 @@ export default function Builder({ initial, initialPages }: { initial: PageState;
         </aside>
       </div>
 
+      {toast ? <div className="toast" role="status">{toast}</div> : null}
       {adding !== null ? <AddSection onClose={() => setAdding(null)} onAdd={addSection} /> : null}
       {picker ? (
         <MediaLibrary multiple={picker.multiple} kind={picker.kind} onClose={() => setPicker(null)} onPick={(u) => picker.cb(u)} />

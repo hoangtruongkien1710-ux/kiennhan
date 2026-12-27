@@ -20,6 +20,43 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
+const CHUNK = 8 * 1024 * 1024; // bội số của 256KB theo yêu cầu của Google Drive
+
+// Tải video thẳng lên Google Drive (qua Apps Script + máy chủ chuyển tiếp từng khối).
+async function uploadToDrive(file: File, onProgress: (pct: number) => void): Promise<MediaItem> {
+  const mime = file.type || 'video/mp4';
+  const ini = await fetch('/api/admin/drive/init', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: file.name, mime, size: file.size }),
+  });
+  const ij = await ini.json().catch(() => ({}));
+  if (ini.status === 503 && ij.code === 'nodrive') throw new Error('Chưa nối Google Drive nên chưa tải video lên được.');
+  if (!ini.ok) throw new Error(ij.error || 'Không bắt đầu được việc tải lên Drive');
+  let id = '';
+  for (let start = 0; start < file.size; start += CHUNK) {
+    const part = file.slice(start, Math.min(start + CHUNK, file.size));
+    let ok = false;
+    let lastErr = '';
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      const r = await fetch(`/api/admin/drive/chunk?session=${encodeURIComponent(ij.session)}&start=${start}&total=${file.size}`, { method: 'PUT', body: part }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      if (r && r.ok) { ok = true; if (j.done) id = j.id; } else lastErr = j.error || 'Mất kết nối';
+    }
+    if (!ok) throw new Error(lastErr);
+    onProgress(Math.round((Math.min(start + CHUNK, file.size) / file.size) * 100));
+  }
+  if (!id) throw new Error('Drive chưa xác nhận đã nhận đủ tệp');
+  const fin = await fetch('/api/admin/drive/finish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, name: file.name, mime, size: file.size }),
+  });
+  const fj = await fin.json().catch(() => ({}));
+  if (!fin.ok) throw new Error(fj.error || 'Không hoàn tất được trên Drive');
+  return fj as MediaItem;
+}
+
 export default function MediaLibrary({
   multiple,
   kind = 'image',
@@ -52,11 +89,39 @@ export default function MediaLibrary({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Đang xử lý video (FFmpeg trên VPS): tự cập nhật trạng thái mỗi 10 giây, không cần mở sẵn cửa sổ này để xử lý
+  const pending = items.some((m) => m.mime.startsWith('video/') && m.preview && m.preview !== 'ready' && m.preview !== 'error');
+  useEffect(() => {
+    if (!pending) return;
+    const t = setInterval(() => { fetch('/api/admin/media').then((r) => r.json()).then((d) => Array.isArray(d) && setItems(d)).catch(() => {}); }, 10000);
+    return () => clearInterval(t);
+  }, [pending]);
+  const badge = (m: MediaItem) => (!m.preview ? null : m.preview === 'ready' ? '✓ Sẵn sàng' : m.preview === 'error' ? '⚠ Lỗi, dùng trình phát Drive' : m.preview === 'processing' ? `⏳ Đang xử lý ${m.progress ?? 0}%` : '⏳ Đang chờ xử lý…');
+
   const shown = items.filter((m) => m.mime.startsWith(kind + '/'));
 
   const upload = async (files: FileList | File[]) => {
     const list = Array.from(files);
     if (!list.length) return;
+    const driveAdded: MediaItem[] = [];
+    if (kind === 'video') {
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        try {
+          setBusy(`Đang tải "${f.name}" lên Google Drive… 0%`);
+          const m = await uploadToDrive(f, (p) => setBusy(`Đang tải "${f.name}" lên Google Drive… ${p}%`));
+          driveAdded.push(m);
+        } catch (e) {
+          alert(`${f.name}: ${(e as Error).message}`);
+        }
+      }
+      if (driveAdded.length) {
+        setItems((x) => [...driveAdded, ...x]);
+        const du = driveAdded.map((m) => m.url);
+        setSel((s) => (multiple ? [...s, ...du] : du.slice(0, 1)));
+      }
+      return setBusy('');
+    }
     const fd = new FormData();
     for (let i = 0; i < list.length; i++) {
       setBusy(`Đang xử lý ${i + 1}/${list.length}…`);
@@ -106,6 +171,7 @@ export default function MediaLibrary({
           <input value={url} placeholder="Hoặc dán link từ internet…" onChange={(e) => setUrl(e.target.value)} />
           <button className="b-sm" disabled={!url} onClick={() => { onPick([url]); onClose(); }}>Dùng link</button>
         </div>
+        {kind === 'video' ? <p className="muted vid-note">Tải lên xong bạn có thể thoát ra: video đã nằm trên Google Drive và máy chủ tự xử lý nền (thường 2-10 phút, video dài lâu hơn). Trong lúc chờ, khách vẫn xem được bằng trình phát của Drive.</p> : null}
         <div className="media-grid">
           {loading ? <p className="muted">Đang tải…</p> : null}
           {!loading && !shown.length ? <p className="muted">Chưa có {kind === 'audio' ? 'bản nhạc' : kind === 'video' ? 'video' : 'ảnh'} nào. Hãy tải lên nhé!</p> : null}
@@ -114,7 +180,7 @@ export default function MediaLibrary({
             return (
               <div key={m.id} className={`mg-item ${i >= 0 ? 'on' : ''}`} onClick={() => toggle(m.url)} onDoubleClick={() => { onPick([m.url]); onClose(); }}>
                 {kind !== 'image' ? (
-                  <div className="mg-audio">{kind === 'video' ? '🎞️' : '🎵'}<span>{m.name}</span></div>
+                  <div className="mg-audio">{kind === 'video' ? '🎞️' : '🎵'}<span>{m.name}</span>{kind === 'video' && badge(m) ? <small className={`mg-st ${m.preview}`}>{badge(m)}</small> : null}</div>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={m.url} alt={m.name} loading="lazy" />

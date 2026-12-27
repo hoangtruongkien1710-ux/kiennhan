@@ -31,6 +31,16 @@ export const SETTINGS_FIELDS: Field[] = [
       { value: 'none', label: 'Không có' },
     ],
   },
+  {
+    key: 'imgFit',
+    label: 'Cách hiển thị ảnh trong khung',
+    type: 'select',
+    options: [
+      { value: 'contain', label: 'Hiện đủ cả ảnh (không bị cắt)' },
+      { value: 'top', label: 'Cắt vừa khung, giữ phần trên (hợp ảnh chân dung)' },
+      { value: 'center', label: 'Cắt vừa khung, giữ phần giữa' },
+    ],
+  },
   { key: 'grain', label: 'Hạt nhiễu phim cũ (phong cách vintage)', type: 'toggle' },
   { key: 'clickHearts', label: 'Bung tim khi chạm/click', type: 'toggle' },
   { key: 'musicUrl', label: 'Nhạc nền', type: 'audio', help: 'Tải lên file mp3 hoặc dán link' },

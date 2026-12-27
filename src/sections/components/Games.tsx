@@ -195,7 +195,7 @@ export function Catch({ data }: SectionProps) {
         <div className="gm-bar"><span>Điểm: <b>{score}</b>/{goal}</span><span>⏱ <b>{Math.max(0, left)}s</b></span></div>
         <div className="ct-field" ref={box}>
           {state === 'play' ? items.map((h) => (
-            <button key={h.id} type="button" className="ct-heart" aria-label="Hái tim" style={{ left: `${h.x}%`, fontSize: h.size, animationDuration: `${h.dur}s` }}
+            <button key={h.id} type="button" className="ct-heart" aria-label="Hái tim" style={{ left: `${h.x}%`, fontSize: h.size, ['--dur' as string]: `${h.dur}s` }}
               onPointerDown={(e) => hit(h.id, e)} onAnimationEnd={() => setItems((a) => a.filter((x) => x.id !== h.id))}>{emoji}</button>
           )) : (
             <div className="ct-overlay">

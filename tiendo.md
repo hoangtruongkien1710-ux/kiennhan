@@ -56,4 +56,25 @@ Tổng: 22 loại section, 59 bố cục. Build qua; vẫn chưa xem bằng mắ
 
 ## 2026-12-23 – game Ghép hình
 - Section "Game: Ghép hình" (31 loại section): kiểu **Trượt ô** (có ô trống, luôn giải được) và **Đổi chỗ hai mảnh** (chạm 2 mảnh). Chọn ảnh bất kỳ, 3x3 / 4x4 / 5x5, có nút xem ảnh gốc và xáo lại, thắng thì tim bay.
-- Đã test tự động trên local: giải được cả hai kiểu (trượt ô 10 bước, đổi chỗ 6 lần), không tràn ngang. Chưa đưa lên VPS.
+- Đã test tự động trên local: giải được cả hai kiểu (trượt ô 10 bước, đổi chỗ 6 lần), không tràn ngang. Đã lên VPS 27/12.
+
+## 2026-12-26 – sao chép khối giữa các trang
+- Danh sách khối: nút 📋 (sao chép) + nút "Dán khối" / "Dán mã…" dưới "Thêm khối mới". Cuối ô chỉnh sửa: chọn trang đích để sao chép thẳng (API `/api/admin/page/copy`, thêm vào cuối trang, trước Lời kết). Mã khối cũng chép vào clipboard để dán sang website khác (VPS).
+- Đã test local: sao chép + dán giữa 2 trang, sao chép thẳng sang trang khác (nội dung giống, id mới). Chưa đưa lên VPS/GitHub.
+
+## 2026-12-26 – bản xem video bằng FFmpeg
+- Container `worker` (Dockerfile.worker, FFmpeg, ưu tiên thấp, giới hạn 350MB RAM / 0.6 CPU) lấy video Drive chưa có bản xem, tải về, nén ≤720p (H.264, faststart), cắt ảnh bìa, tải bản xem lên Drive, ghi vào DB (`media.preview_*`, `media.thumb`).
+- `/media/v/<driveId>` phát bản xem qua VPS theo Range (tua được); `/media/vt/<driveId>` ảnh bìa. Chưa có bản xem thì tự dùng trình phát Drive.
+- Cần Apps Script có lệnh `token` (trả `ScriptApp.getOAuthToken()`); worker tự thử lại mỗi 5 phút đến khi có.
+- Đã test FFmpeg ngang/dọc trên local; chưa chạy trọn vòng với video Drive thật.
+
+## 2026-12-27 – ảnh, khoảng cách, video, phóng to ảnh
+- Cài đặt "Cách hiển thị ảnh trong khung" (hiện đủ / cắt giữ trên / cắt giữ giữa), mặc định hiện đủ.
+- Laptop màn hình thấp (cao < 820px): ảnh/video co theo chiều cao để thấy nút. Khoảng cách giữa các section gọn hơn.
+- Video: bỏ qua ảnh bìa mẫu khi đã có video thật; hiện trạng thái và % xử lý (`/media/vs/<driveId>`, `media.preview_progress`).
+- Bấm ảnh để phóng to toàn trang (`src/components/ImageZoom.tsx`), có ‹ ›, phím mũi tên, Esc. Đã lên VPS 27/12.
+- Điện thoại: thẻ timeline ngang thu nhỏ chữ/ảnh để nút ‹ › nằm trong cùng màn hình. Laptop thấp: bỏ giới hạn 4 dòng chữ (trước đó cắt mất đoạn dài), thay bằng chữ 15px. Đã lên VPS 27/12.
+- Section mới "Câu nói ngắn" (`Sayings.tsx`): hiện lần lượt từng câu / dải chữ chạy ngang / thẻ nhỏ, có 6 câu mẫu. Tổng 32 loại section. Đã lên VPS 27/12.
+- Sửa cửa sổ thư viện ảnh trong admin: nhiều ảnh thì các hàng bị ép, ảnh chồng lên nhau (`.media-grid` thêm `grid-auto-rows: max-content`). Đã lên VPS 27/12.
+- Điện thoại: vuốt dọc trên ảnh ở dải cuộn ngang (chặng đường ngang, thư viện ảnh/video dạng dải) giờ cuộn được cả trang; trước đó dải bị dư 26px chiều dọc nên giữ mất cú vuốt. Đã lên VPS 27/12.
+- Game Hái trái tim: máy tắt hiệu ứng chuyển động thì tim không rơi, kẹt ngoài khung nên không thấy gì. Giờ tim vẫn rơi (bỏ xoay). Đã lên VPS 27/12.

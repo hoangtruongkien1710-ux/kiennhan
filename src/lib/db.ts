@@ -47,6 +47,14 @@ async function initSchema() {
       bytes BYTEA NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS drive_id TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_status TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_drive_id TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_error TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_at TIMESTAMPTZ;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_progress INT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS preview_step TEXT;
+    ALTER TABLE media ADD COLUMN IF NOT EXISTS thumb BYTEA;
   `);
   const { rowCount } = await db.query('SELECT 1 FROM settings WHERE id = 1');
   if (!rowCount) {
@@ -159,4 +167,27 @@ export async function deletePage(slug: string) {
   if (!slug) return;
   await pool().query('DELETE FROM sections WHERE page_slug = $1', [slug]);
   await pool().query('DELETE FROM pages WHERE slug = $1', [slug]);
+}
+
+/** Thêm một section vào cuối trang (trước phần Lời kết nếu trang đang kết thúc bằng Lời kết). */
+export async function appendSection(slug: string, sec: Section) {
+  await ensureSchema();
+  const client = await pool().connect();
+  try {
+    await client.query('BEGIN');
+    const r = await client.query('SELECT type FROM sections WHERE page_slug = $1 ORDER BY position', [slug]);
+    let at = r.rowCount ?? 0;
+    if (at > 0 && r.rows[at - 1].type === 'footer' && sec.type !== 'footer') at -= 1;
+    await client.query('UPDATE sections SET position = position + 1 WHERE page_slug = $1 AND position >= $2', [slug, at]);
+    await client.query(
+      'INSERT INTO sections (id, position, type, variant, visible, data, page_slug) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [sec.id, at, sec.type, sec.variant, sec.visible !== false, JSON.stringify(sec.data ?? {}), slug],
+    );
+    await client.query('COMMIT');
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
 }
