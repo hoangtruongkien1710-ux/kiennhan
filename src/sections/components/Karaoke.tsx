@@ -5,7 +5,7 @@ import type { Data, SectionProps } from '@/lib/types';
 import { plain, youtubeOf } from '@/lib/text';
 import { Heading } from './common';
 
-type Song = { id: number; title: string; singer: string; author: string; lyrics: string; audio: string; yt: string; find: string };
+type Song = { id: number; title: string; singer: string; author: string; lyrics: string; audio: string; yt: string; known: boolean; find: string };
 type By = 'singer' | 'author' | 'title';
 type Group = { key: string; name: string; songs: Song[] };
 
@@ -176,7 +176,7 @@ export default function Karaoke({ data, variant }: SectionProps) {
     () => (Array.isArray(data.items) ? (data.items as Data[]) : [])
       .map((x, id) => {
         const t = (k: string) => String(x?.[k] || '').trim();
-        return { id, title: t('title'), singer: t('singer'), author: t('author'), lyrics: t('lyrics'), audio: t('audio'), yt: youtubeOf(t('youtube')), find: plain(`${t('title')} ${t('singer')} ${t('author')}`) };
+        return { id, title: t('title'), singer: t('singer'), author: t('author'), lyrics: t('lyrics'), audio: t('audio'), yt: youtubeOf(t('youtube')), known: !!x?.known, find: plain(`${t('title')} ${t('singer')} ${t('author')}`) };
       })
       .filter((s) => s.title)
       .sort((a, b) => vi(a.title, b.title)),
@@ -185,14 +185,17 @@ export default function Karaoke({ data, variant }: SectionProps) {
   const [by, setBy] = useState<By>(variant === 'author' ? 'author' : 'singer');
   const [who, setWho] = useState('');
   const [q, setQ] = useState('');
+  const [only, setOnly] = useState(false); // chỉ xem bài biết hát
   const [view, setView] = useState<{ list: Song[]; at: number } | null>(null);
   const close = useCallback(() => setView(null), []);
   const from = useRef<HTMLElement | null>(null);
   useEffect(() => { if (!view) from.current?.focus({ preventScroll: true }); }, [view]);
 
   const words = plain(q).split(' ').filter(Boolean);
-  const hits = words.length ? songs.filter((s) => words.every((w) => s.find.includes(w))) : songs;
-  const all = by === 'title' ? [] : groupBy(songs, by);
+  const knownCount = songs.filter((s) => s.known).length;
+  const pool = only && knownCount ? songs.filter((s) => s.known) : songs;
+  const hits = words.length ? pool.filter((s) => words.every((w) => s.find.includes(w))) : pool;
+  const all = by === 'title' ? [] : groupBy(pool, by);
   const groups: Group[] = by === 'title' || words.length
     ? [{ key: 'all', name: words.length ? `Tìm thấy ${hits.length} bài` : 'Tất cả bài hát', songs: hits }]
     : who ? all.filter((g) => g.key === who) : all;
@@ -209,9 +212,10 @@ export default function Karaoke({ data, variant }: SectionProps) {
             <button key={b} type="button" className={by === b && !words.length ? 'on' : ''} aria-pressed={by === b} onClick={() => pickBy(b)}>{l}</button>
           ))}
         </div>
+        {knownCount ? <button type="button" className={`kr-only ${only ? 'on' : ''}`} aria-pressed={only} onClick={() => { setOnly(!only); setWho(''); }}><i aria-hidden>✓</i> Chỉ xem bài biết hát <small>{knownCount}</small></button> : null}
         {by !== 'title' && !words.length && all.length > 1 ? (
           <div className="kr-who">
-            <button type="button" className={who ? '' : 'on'} onClick={() => setWho('')}>Tất cả <small>{songs.length}</small></button>
+            <button type="button" className={who ? '' : 'on'} onClick={() => setWho('')}>Tất cả <small>{pool.length}</small></button>
             {all.map((g) => (
               <button key={g.key} type="button" className={who === g.key ? 'on' : ''} onClick={() => setWho(who === g.key ? '' : g.key)}>{g.name} <small>{g.songs.length}</small></button>
             ))}
@@ -224,7 +228,7 @@ export default function Karaoke({ data, variant }: SectionProps) {
               {g.songs.map((s) => (
                 <button key={s.id} type="button" onClick={(e) => { from.current = e.currentTarget; setView({ list: flat, at: flat.indexOf(s) }); }}>
                   <span aria-hidden>🎵</span>
-                  <span><b>{s.title}</b><small>{(by === 'singer' && !words.length ? s.author : s.singer) || s.singer || s.author}</small></span>
+                  <span><b>{s.title}</b><small>{(by === 'singer' && !words.length ? s.author : s.singer) || s.singer || s.author}</small>{s.known ? <span className="kr-known"><i aria-hidden>✓</i> Biết hát</span> : null}</span>
                   {s.yt ? <em>▶ YouTube</em> : s.audio ? <em>♫ Có nhạc</em> : null}
                 </button>
               ))}

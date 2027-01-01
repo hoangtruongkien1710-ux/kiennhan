@@ -124,6 +124,10 @@ function ListField({ field, value, onChange, pick }: { field: Field; value: Data
               ) : (
                 <span className="lf-num">{it.icon || i + 1}</span>
               )}
+              {field.tick ? (
+                <button type="button" className={`lf-tick ${it[field.tick.key] ? 'on' : ''}`} aria-pressed={!!it[field.tick.key]} title={field.tick.label} aria-label={`${field.tick.label}: ${title}`}
+                  onClick={(e) => { e.stopPropagation(); set(i, { ...it, [field.tick!.key]: !it[field.tick!.key] }); }}>✓</button>
+              ) : null}
               <span className="lf-title">{String(title)}{field.itemSubKey && it[field.itemSubKey] ? <small> · {String(it[field.itemSubKey])}</small> : null}</span>
               <span className="lf-tools" onClick={(e) => e.stopPropagation()}>
                 <button type="button" title="Lên" onClick={() => move(i, -1)}>↑</button>

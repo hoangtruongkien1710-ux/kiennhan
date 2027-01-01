@@ -1102,3 +1102,11 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
   .site .hero-whole .names { font-size: clamp(56px, 6.4vw, 118px); }
 }
 @media (max-width: 899px), (max-aspect-ratio: 5/4) { .site .hero-whole .scroll-cue { display: none; } }
+
+/* Karaoke: bài biết hát */
+.site .kr-known { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: #1d7a50; }
+.site .kr-known i, .site .kr-only i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1f9d62; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; }
+.site[data-theme='night'] .kr-known { color: #6fdca6; }
+.site .kr-only { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 12px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+.site .kr-only small { color: var(--muted); font-size: 13px; }
+.site .kr-only.on { border-color: #1f9d62; box-shadow: 0 0 0 2px #1f9d6233; font-weight: 600; }

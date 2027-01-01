@@ -292,3 +292,7 @@
 .lf-paste p { margin: 0; font-size: 13px; line-height: 1.5; }
 .lf-paste textarea { width: 100%; box-sizing: border-box; }
 .lf-paste > div { display: flex; gap: 8px; }
+
+.adm .lf-tick { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1.5px solid #cdbfc8; background: #fff; color: #cdbfc8; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; }
+.adm .lf-tick:hover { border-color: #1f9d62; color: #1f9d62; }
+.adm .lf-tick.on { background: #1f9d62; border-color: #1f9d62; color: #fff; }

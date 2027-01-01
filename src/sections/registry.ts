@@ -25,6 +25,7 @@ export interface Field {
   itemTitleKey?: string;
   itemSubKey?: string; // dòng phụ dưới tên mục
   bulk?: 'songs'; // nút dán nhiều mục một lần
+  tick?: { key: string; label: string }; // danh sách: nút ✓ bật/tắt ngay trên dòng, không cần mở mục
   suggest?: boolean; // gợi ý lại giá trị đã nhập ở các mục khác
   fallback?: number; // vị trí thanh kéo khi chưa chỉnh lần nào
   check?: 'youtube'; // báo ngay khi link dán vào không đúng loại
@@ -967,8 +968,8 @@ export const SECTION_DEFS: SectionDef[] = [
       { key: 'title', label: 'Tiêu đề', type: 'text' },
       { key: 'subtitle', label: 'Mô tả', type: 'text' },
       {
-        key: 'items', label: 'Các bài hát', type: 'list', itemLabel: 'Bài hát', itemTitleKey: 'title', itemSubKey: 'singer', bulk: 'songs',
-        help: 'Nhập theo thứ tự nào cũng được, trang tự xếp theo ca sĩ và tác giả.',
+        key: 'items', label: 'Các bài hát', type: 'list', itemLabel: 'Bài hát', itemTitleKey: 'title', itemSubKey: 'singer', bulk: 'songs', tick: { key: 'known', label: 'Biết hát' },
+        help: 'Nhập theo thứ tự nào cũng được, trang tự xếp theo ca sĩ và tác giả. Bấm nút ✓ ở đầu mỗi dòng để đánh dấu bài bạn biết hát.',
         fields: [
           { key: 'title', label: 'Tên bài hát', type: 'text' },
           { key: 'singer', label: 'Ca sĩ', type: 'text', suggest: true, help: 'Nhiều ca sĩ thì cách nhau bằng dấu phẩy' },
@@ -977,7 +978,7 @@ export const SECTION_DEFS: SectionDef[] = [
           { key: 'audio', label: 'Nhạc (mp3)', type: 'audio', help: 'Tối đa 20MB mỗi bài. Nên dùng bản không lời (beat) để hát theo.' },
           { key: 'lyrics', label: 'Lời bài hát', type: 'textarea' },
         ],
-        newItem: { title: '', singer: '', author: '', youtube: '', audio: '', lyrics: '' },
+        newItem: { title: '', singer: '', author: '', youtube: '', audio: '', lyrics: '', known: false },
       },
     ],
     defaults: {
