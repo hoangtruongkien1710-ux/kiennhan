@@ -228,7 +228,7 @@ export default function Karaoke({ data, variant }: SectionProps) {
               {g.songs.map((s) => (
                 <button key={s.id} type="button" onClick={(e) => { from.current = e.currentTarget; setView({ list: flat, at: flat.indexOf(s) }); }}>
                   <span aria-hidden>🎵</span>
-                  <span><b>{s.title}</b><small>{(by === 'singer' && !words.length ? s.author : s.singer) || s.singer || s.author}</small>{s.known ? <span className="kr-known"><i aria-hidden>✓</i> Biết hát</span> : null}</span>
+                  <span><b>{s.title}</b><small>{(by === 'singer' && !words.length ? s.author : s.singer) || s.singer || s.author}</small>{s.known ? <span className="kr-known" role="img" aria-label="Biết hát" title="Biết hát"><i aria-hidden>✓</i></span> : null}</span>
                   {s.yt ? <em>▶ YouTube</em> : s.audio ? <em>♫ Có nhạc</em> : null}
                 </button>
               ))}
